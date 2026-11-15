@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Product Search</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5935a5;
+        }
+
+        .search-box {
+            max-width: 500px;
+            margin: 30px auto;
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #5935a5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        button:hover {
+            background: #402477;
+        }
+
+        .result {
+            background: white;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #5935a5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>SmartQ Product Search</h1>
+    <p>Find products easily inside the supermarket.</p>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="productInput"
+            placeholder="Search for a product..."
+        >
+        <button onclick="searchProduct()">Search</button>
+    </div>
+
+    <div id="result"></div>
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+    <script>
+        const products = [
+            { name: "Milk", aisle: "Aisle 1", shelf: "Shelf 2" },
+            { name: "Rice", aisle: "Aisle 2", shelf: "Shelf 1" },
+            { name: "Bread", aisle: "Aisle 3", shelf: "Shelf 2" },
+            { name: "Sugar", aisle: "Aisle 2", shelf: "Shelf 3" },
+            { name: "Biscuits", aisle: "Aisle 4", shelf: "Shelf 1" },
+            { name: "Cooking Oil", aisle: "Aisle 5", shelf: "Shelf 2" }
+        ];
+
+        let selectedProduct = null;
+
+        function searchProduct() {
+            const input = document.getElementById("productInput")
+                .value.trim().toLowerCase();
+
+            selectedProduct = products.find(
+                item => item.name.toLowerCase() === input
+            );
+
+            const result = document.getElementById("result");
+
+            if (selectedProduct) {
+                result.innerHTML = `
+                    <div class="result">
+                        <h3>${selectedProduct.name}</h3>
+                        <p>${selectedProduct.aisle}</p>
+                        <p>${selectedProduct.shelf}</p>
+
+                        <button onclick="findRoute()">
+                            Find Route
+                        </button>
+                    </div>
+                `;
+            } else {
+                selectedProduct = null;
+
+                result.innerHTML =
+                    "<p>Product not found. Please try another name.</p>";
+            }
+        }
+
+        function findRoute() {
+            if (selectedProduct) {
+                const navigationURL = "{{ url_for('navigation') }}";
+
+                window.location.href =
+                    navigationURL + "?product=" +
+                    encodeURIComponent(selectedProduct.name);
+            }
+        }
+    </script>
+
+</body>
+</html>

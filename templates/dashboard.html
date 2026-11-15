@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Customer Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5935a5;
+        }
+
+        .dashboard {
+            max-width: 700px;
+            margin: 30px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h3 {
+            color: #5935a5;
+        }
+
+        button {
+            background: #5935a5;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            background: #5935a5;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to SmartQ, {{ name }}!</h1>
+    <p>Your smart supermarket experience starts here.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>My Queue Token</h3>
+
+            {% if token %}
+                <p>Token #{{ token['token_id'] }}</p>
+                <p>Status: {{ token['status'] }}</p>
+                <p>Readiness: {{ token['readiness'] }}</p>
+            {% else %}
+                <p>Not Joined Yet</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Queue Position</h3>
+            {% if token %}
+                <p>{{ queue_position }}</p>
+            {% else %}
+                <p>--</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Estimated Waiting Time</h3>
+            {% if estimated_wait is not none %}
+                <p>{{ estimated_wait }} minutes</p>
+            {% else %}
+                <p>-- minutes</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Assigned Counter</h3>
+            {% if assigned_counter %}
+                <p>{{ assigned_counter }}</p>
+            {% else %}
+                <p>Not Assigned</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <form action="{{ url_for('join_queue') }}" method="POST">
+        <button type="submit">Join Queue</button>
+    </form>
+
+    <form action="{{ url_for('not_ready') }}" method="POST">
+        <button type="submit">Not Ready Yet</button>
+    </form>
+    <form action="{{ url_for('ready') }}" method="POST">
+    <button type="submit">I'm Ready</button>
+</form>
+<br>
+
+<a href="{{ url_for('products') }}">
+    <button type="button">Search Products</button>
+</a>    Search Products
+</button>
+
+    <br>
+
+    <button onclick="location.href='/'">Back to Home</button>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+        Logout
+    </a>
+
+</body>
+</html>

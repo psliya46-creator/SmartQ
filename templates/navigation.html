@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Indoor Navigation</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #5935a5;
+        }
+
+        .map-container {
+            max-width: 900px;
+            margin: 25px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px #ddd;
+            overflow-x: auto;
+        }
+
+        .entrance, .checkout {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .entrance {
+            background: #dbeafe;
+        }
+
+        .checkout {
+            background: #fce7f3;
+        }
+
+        /* Route corridor connecting entrance to selected aisle */
+        .route-corridor {
+            height: 60px;
+            min-width: 700px;
+            margin: 0 12px;
+        }
+
+        .route-corridor svg {
+            width: 100%;
+            height: 60px;
+            overflow: visible;
+        }
+
+        .route-line {
+            fill: none;
+            stroke: #059669;
+            stroke-width: 9;
+            stroke-dasharray: 16 9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .map {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(125px, 1fr));
+            gap: 12px;
+            margin: 0 0 25px;
+            min-width: 700px;
+        }
+
+        .aisle {
+            background: #e8e0ff;
+            border: 2px solid #5935a5;
+            border-radius: 10px;
+            padding: 20px 5px;
+        }
+
+        .aisle h3 {
+            color: #5935a5;
+        }
+
+        .selected-aisle {
+            background: #d1fae5;
+            border: 3px solid #059669;
+        }
+
+        .shelf {
+            background: white;
+            padding: 12px 3px;
+            margin: 12px 0;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .selected-shelf {
+            background: #059669;
+            color: white;
+            font-weight: bold;
+            border: 2px solid #047857;
+        }
+
+        /* Visual continuation of route inside selected aisle */
+        .route-entry {
+            color: #047857;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 8px auto;
+            padding: 8px 2px;
+            border-left: 4px dashed #059669;
+            width: 75%;
+        }
+
+        .route {
+            background: #d1fae5;
+            border: 2px dashed #059669;
+            padding: 15px;
+            border-radius: 10px;
+            color: #047857;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #5935a5;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #api-result {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 18px;
+    background: white;
+    border: 2px solid #5935a5;
+    border-radius: 12px;
+    color: #333;
+}
+
+#api-result h3 {
+    color: #5935a5;
+}
+    </style>
+</head>
+
+<body>
+
+    <h1>SmartQ Indoor Navigation</h1>
+
+    <p>Find your products easily inside the supermarket.</p>
+
+    {% if selected_product and destination %}
+
+    <div class="route">
+        <h2>Selected Product: {{ selected_product }}</h2>
+        <p>Starting Point: Entrance</p>
+        <p>Destination: {{ destination.aisle }}</p>
+        <p>Location: {{ destination.shelf }}</p>
+        <p><strong>Suggested Route:</strong></p>
+        <p>{{ route_text }}</p>
+        <p>Follow the green route line to the highlighted shelf.</p>
+    </div>
+
+    {% else %}
+
+    <p>Please search for a product to view its destination.</p>
+
+    {% endif %}
+
+    <div class="map-container">
+
+        <div class="entrance">
+            ENTRANCE
+        </div>
+
+        {% if destination %}
+
+        <div class="route-corridor">
+            <svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+                <defs>
+                    <marker id="routeArrow"
+                            markerWidth="8"
+                            markerHeight="8"
+                            refX="5"
+                            refY="3"
+                            orient="auto">
+                        <path d="M0,0 L0,6 L6,3 z" fill="#059669"/>
+                    </marker>
+                </defs>
+
+                {% if destination.aisle == 'Aisle 1' %}
+                    <path class="route-line"
+                          d="M500 0 V25 H100 V55"
+                          marker-end="url(#routeArrow)"/>
+                {% elif destination.aisle == 'Aisle 2' %}
+                    <path class="route-line"
+                          d="M500 0 V25 H300 V55"
+                          marker-end="url(#routeArrow)"/>
+                {% elif destination.aisle == 'Aisle 3' %}
+                    <path class="route-line"
+                          d="M500 0 V55"
+                          marker-end="url(#routeArrow)"/>
+                {% elif destination.aisle == 'Aisle 4' %}
+                    <path class="route-line"
+                          d="M500 0 V25 H700 V55"
+                          marker-end="url(#routeArrow)"/>
+                {% elif destination.aisle == 'Aisle 5' %}
+                    <path class="route-line"
+                          d="M500 0 V25 H900 V55"
+                          marker-end="url(#routeArrow)"/>
+                {% endif %}
+            </svg>
+        </div>
+
+        {% endif %}
+
+        <div class="map">
+
+            <div class="aisle {% if destination and destination.aisle == 'Aisle 1' %}selected-aisle{% endif %}">
+                <h3>Aisle 1</h3>
+
+                {% if destination and destination.aisle == 'Aisle 1' %}
+                    <div class="route-entry">↓ Follow Route</div>
+                {% endif %}
+
+                <div class="shelf">Shelf 1</div>
+                <div class="shelf {% if selected_product == 'Milk' %}selected-shelf{% endif %}">
+                    Shelf 2 - Milk
+                </div>
+            </div>
+
+            <div class="aisle {% if destination and destination.aisle == 'Aisle 2' %}selected-aisle{% endif %}">
+                <h3>Aisle 2</h3>
+
+                {% if destination and destination.aisle == 'Aisle 2' %}
+                    <div class="route-entry">↓ Follow Route</div>
+                {% endif %}
+
+                <div class="shelf {% if selected_product == 'Rice' %}selected-shelf{% endif %}">
+                    Shelf 1 - Rice
+                </div>
+                <div class="shelf">Shelf 2</div>
+                <div class="shelf {% if selected_product == 'Sugar' %}selected-shelf{% endif %}">
+                    Shelf 3 - Sugar
+                </div>
+            </div>
+
+            <div class="aisle {% if destination and destination.aisle == 'Aisle 3' %}selected-aisle{% endif %}">
+                <h3>Aisle 3</h3>
+
+                {% if destination and destination.aisle == 'Aisle 3' %}
+                    <div class="route-entry">↓ Follow Route</div>
+                {% endif %}
+
+                <div class="shelf">Shelf 1</div>
+                <div class="shelf {% if selected_product == 'Bread' %}selected-shelf{% endif %}">
+                    Shelf 2 - Bread
+                </div>
+            </div>
+
+            <div class="aisle {% if destination and destination.aisle == 'Aisle 4' %}selected-aisle{% endif %}">
+                <h3>Aisle 4</h3>
+
+                {% if destination and destination.aisle == 'Aisle 4' %}
+                    <div class="route-entry">↓ Follow Route</div>
+                {% endif %}
+
+                <div class="shelf {% if selected_product == 'Biscuits' %}selected-shelf{% endif %}">
+                    Shelf 1 - Biscuits
+                </div>
+                <div class="shelf">Shelf 2</div>
+            </div>
+
+            <div class="aisle {% if destination and destination.aisle == 'Aisle 5' %}selected-aisle{% endif %}">
+                <h3>Aisle 5</h3>
+
+                {% if destination and destination.aisle == 'Aisle 5' %}
+                    <div class="route-entry">↓ Follow Route</div>
+                {% endif %}
+
+                <div class="shelf">Shelf 1</div>
+                <div class="shelf {% if selected_product == 'Cooking Oil' %}selected-shelf{% endif %}">
+                    Shelf 2 - Cooking Oil
+                </div>
+            </div>
+
+        </div>
+
+        <div class="checkout">
+            CHECKOUT COUNTERS
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('products') }}">Back to Product Search</a>
+    <div id="api-result" data-selected-product="{{ selected_product }}">
+    <p>Loading navigation information...</p>
+</div>
+<script>
+    
+const selectedProduct = document.getElementById("api-result").dataset.selectedProduct;
+
+const apiResult = document.getElementById("api-result");
+
+if (selectedProduct) {
+    fetch(`/api/navigation?product=${encodeURIComponent(selectedProduct)}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Could not load navigation data");
+            }
+            return response.json();
+        })
+        .then(data => {
+            apiResult.innerHTML = `
+                <h3>Navigation Information</h3>
+                <p>Product: ${data.product}</p>
+                <p>Aisle: ${data.aisle}</p>
+                <p>Shelf: ${data.shelf}</p>
+                <p>Starting Point: ${data.source}</p>
+            `;
+        })
+        .catch(error => {
+            apiResult.textContent = error.message;
+        });
+} else {
+    apiResult.textContent =
+        "Search for a product to view navigation information.";
+}
+
+</script>
+
+</body>
+</html>
