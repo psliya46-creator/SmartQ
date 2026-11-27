@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Staff Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #56318c;
+            text-align: center;
+        }
+
+        .counter-section {
+            background: white;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #56318c;
+        }
+
+        .token-card {
+            background: #f7f3ff;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            border-left: 5px solid #7650aa;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .token-card h3 {
+            color: #56318c;
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .token-card p {
+            margin: 3px 0;
+            color: #444;
+            font-size: 15px;
+        }
+
+        .ready {
+            border-left: 5px solid green;
+        }
+
+        .not-ready {
+            border-left: 5px solid orange;
+        }
+
+        .complete-btn {
+            background: #56318c;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .complete-btn:hover {
+            background: #3f226c;
+        }
+
+        .empty {
+            color: #777;
+            padding: 12px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: #f7f3ff;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid #7650aa;
+        }
+
+        .summary-card h3 {
+            color: #56318c;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            font-size: 26px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* CPU Scheduling Styles */
+
+        .scheduling-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .scheduling-card {
+            background: #f7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid #7650aa;
+        }
+
+        .scheduling-card h3 {
+            color: #56318c;
+            font-size: 15px;
+        }
+
+        .scheduling-card p {
+            font-size: 23px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .schedule-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .schedule-table th {
+            background: #56318c;
+            color: white;
+        }
+
+        .schedule-table tr:nth-child(even) {
+            background: #f7f3ff;
+        }
+
+        .schedule-status {
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .scheduling-summary {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SmartQ Staff Dashboard</h1>
+
+    <a href="{{ url_for('staff_feedback') }}"
+       style="display:inline-block; background:#6c3fc5;
+       color:white; padding:10px 18px;
+       text-decoration:none; border-radius:6px;
+       margin-bottom:15px;">
+        View Customer Feedback
+    </a>
+
+    <!-- Queue Summary -->
+
+    <div class="counter-section">
+        <h2>Queue Summary</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Waiting</h3>
+                <p id="total-waiting">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Counter 1</h3>
+                <p id="counter1-count">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Counter 2</h3>
+                <p id="counter2-count">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Not Ready</h3>
+                <p id="not-ready-count">0</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CPU Priority Scheduling -->
+
+    <div class="counter-section">
+
+        <h2>CPU Priority Scheduling</h2>
+
+        <p class="schedule-status" id="scheduling-status">
+            Loading scheduling information...
+        </p>
+
+        <div class="scheduling-summary">
+
+            <div class="scheduling-card">
+                <h3>Total Scheduled Customers</h3>
+                <p id="scheduled-count">0</p>
+            </div>
+
+            <div class="scheduling-card">
+                <h3>Average Waiting Time</h3>
+                <p id="average-waiting">0 sec</p>
+            </div>
+
+            <div class="scheduling-card">
+                <h3>Average Turnaround Time</h3>
+                <p id="average-turnaround">0 sec</p>
+            </div>
+
+        </div>
+
+        <h3>Customer Scheduling Order</h3>
+
+        <div class="schedule-table-wrapper">
+
+            <table class="schedule-table">
+
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Token ID</th>
+                        <th>Priority Score</th>
+                        <th>Start Time</th>
+                        <th>Completion Time</th>
+                        <th>Waiting Time</th>
+                        <th>Turnaround Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="scheduling-table-body">
+
+                    <tr>
+                        <td colspan="7">
+                            Loading scheduling data...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+<!-- MEMBER 3 SCHEDULING COMPARISON -->
+
+<div class="counter-section">
+
+    <h2>Member 3 - CPU Scheduling Comparison</h2>
+
+    <p id="member3-status">
+        Loading scheduling results...
+    </p>
+
+    <div class="scheduling-summary">
+
+        <div class="scheduling-card">
+            <h3>FCFS Average Waiting Time</h3>
+            <p id="fcfs-average">0 sec</p>
+        </div>
+
+        <div class="scheduling-card">
+            <h3>SJF Average Waiting Time</h3>
+            <p id="sjf-average">0 sec</p>
+        </div>
+
+        <div class="scheduling-card">
+            <h3>Round Robin Average Waiting Time</h3>
+            <p id="rr-average">0 sec</p>
+        </div>
+
+    </div>
+
+    <h3>FCFS Scheduling Order</h3>
+    <div id="fcfs-results"></div>
+
+    <h3>SJF Scheduling Order</h3>
+    <div id="sjf-results"></div>
+
+    <h3>Round Robin Scheduling Order</h3>
+    <div id="rr-results"></div>
+
+</div>
+    <!-- Counter 1 -->
+
+    <div class="counter-section" id="counter1-section">
+
+        <h2>Counter 1</h2>
+
+        <div id="counter1-list"></div>
+
+    </div>
+
+    <!-- Counter 2 -->
+
+    <div class="counter-section" id="counter2-section">
+
+        <h2>Counter 2</h2>
+
+        <div id="counter2-list"></div>
+
+    </div>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+</div>
+
+<script>
+
+    // EXISTING STAFF QUEUE DASHBOARD
+
+    function updateStaffDashboard() {
+
+        fetch('/api/staff_queue_status')
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch staff queue");
+                }
+
+                return response.json();
+
+            })
+            .then(data => {
+
+                function updateCounter(containerId, tokens, counterNumber) {
+
+                    const container = document.getElementById(containerId);
+
+                    if (tokens.length === 0) {
+
+                        container.innerHTML =
+                            `<p class="empty">No customers at Counter ${counterNumber}.</p>`;
+
+                        return;
+                    }
+
+                    container.innerHTML = tokens.map(token => {
+
+                        let button = "";
+                        let queueInfo = "";
+
+                        if (token.status === "SERVING") {
+
+                            button = `
+                                <form action="/complete_checkout/${token.token_id}" method="POST">
+                                    <button type="submit" class="complete-btn">
+                                        Complete Checkout
+                                    </button>
+                                </form>
+                            `;
+
+                        } else if (
+                            token.status === "WAITING" &&
+                            token.readiness === "READY"
+                        ) {
+
+                            button = `
+                                <form action="/start_checkout/${token.token_id}" method="POST">
+                                    <button type="submit" class="complete-btn">
+                                        Start Serving
+                                    </button>
+                                </form>
+                            `;
+
+                            queueInfo = `
+                                <p>Queue Position: ${token.queue_position}</p>
+                                <p>Estimated Wait: ${token.estimated_wait_minutes} minutes</p>
+                            `;
+
+                        } else {
+
+                            button = `<p>Customer is not ready yet.</p>`;
+                        }
+
+                        const cardClass =
+                            token.status === "SERVING"
+                                ? "serving"
+                                : token.readiness === "READY"
+                                    ? "ready"
+                                    : "not-ready";
+
+                        return `
+                            <div class="token-card ${cardClass}">
+                                <h3>Token #${token.token_id}</h3>
+                                <p>Customer: ${token.name}</p>
+                                <p>Status: ${token.status}</p>
+                                <p>Readiness: ${token.readiness}</p>
+                                ${queueInfo}
+                                ${button}
+                            </div>
+                        `;
+
+                    }).join("");
+                }
+
+                updateCounter("counter1-list", data.counter1, 1);
+                updateCounter("counter2-list", data.counter2, 2);
+
+                const allTokens = [
+                    ...data.counter1,
+                    ...data.counter2
+                ];
+
+                const waitingTokens = allTokens.filter(
+                    token => token.status === "WAITING"
+                );
+
+                const counter1Count = data.counter1.filter(
+                    token => token.status === "WAITING"
+                ).length;
+
+                const counter2Count = data.counter2.filter(
+                    token => token.status === "WAITING"
+                ).length;
+
+                const notReadyCount = waitingTokens.filter(
+                    token => token.readiness === "NOT_READY"
+                ).length;
+
+                document.getElementById("total-waiting").textContent =
+                    waitingTokens.length;
+
+                document.getElementById("counter1-count").textContent =
+                    counter1Count;
+
+                document.getElementById("counter2-count").textContent =
+                    counter2Count;
+
+                document.getElementById("not-ready-count").textContent =
+                    notReadyCount;
+
+            })
+            .catch(error => {
+                console.log("Staff dashboard update error:", error);
+            });
+    }
+
+
+    // CPU PRIORITY SCHEDULING DASHBOARD
+
+    function updateCpuScheduling() {
+
+        fetch('/cpu_scheduling')
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch CPU scheduling data");
+                }
+
+                return response.json();
+
+            })
+            .then(data => {
+
+                document.getElementById("scheduled-count").textContent =
+                    data.total_customers;
+
+                document.getElementById("average-waiting").textContent =
+                    data.average_waiting_time_seconds + " sec";
+
+                const scheduledCustomers = data.scheduled_customers;
+
+                const averageTurnaround =
+                    scheduledCustomers.length > 0
+                        ? scheduledCustomers.reduce(
+                            (total, customer) =>
+                                total + customer.turnaround_time,
+                            0
+                        ) / scheduledCustomers.length
+                        : 0;
+
+                document.getElementById("average-turnaround").textContent =
+                    averageTurnaround.toFixed(2) + " sec";
+
+                const tableBody = document.getElementById(
+                    "scheduling-table-body"
+                );
+
+                if (scheduledCustomers.length === 0) {
+
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7">
+                                No customers are currently eligible for scheduling.
+                            </td>
+                        </tr>
+                    `;
+
+                    document.getElementById("scheduling-status").textContent =
+                        "No WAITING and READY customers.";
+
+                    return;
+                }
+
+                document.getElementById("scheduling-status").textContent =
+                    "Algorithm: " + data.algorithm;
+
+                tableBody.innerHTML = scheduledCustomers.map(
+                    (customer, index) => {
+
+                        return `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>T${String(customer.token_id).padStart(3, "0")}</td>
+                                <td>${Number(customer.priority_score).toFixed(2)}</td>
+                                <td>${customer.start_time_readable}</td>
+                                <td>${customer.completion_time_readable}</td>
+                                <td>${customer.waiting_time} sec</td>
+                                <td>${customer.turnaround_time} sec</td>
+                            </tr>
+                        `;
+
+                    }
+                ).join("");
+
+            })
+            .catch(error => {
+
+                console.log("CPU scheduling update error:", error);
+
+                document.getElementById("scheduling-status").textContent =
+                    "Unable to load scheduling information.";
+
+            });
+    }
+
+// MEMBER 3 SCHEDULING UPDATE
+
+function updateMember3Scheduling() {
+
+    fetch('/api/member3_scheduling')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to fetch Member 3 scheduling data");
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            const status = document.getElementById("member3-status");
+
+            if (data.total_customers === 0) {
+                status.textContent = "No active ready customers.";
+                document.getElementById("fcfs-average").textContent = "0 sec";
+                document.getElementById("sjf-average").textContent = "0 sec";
+                document.getElementById("rr-average").textContent = "0 sec";
+
+                document.getElementById("fcfs-results").textContent = "";
+                document.getElementById("sjf-results").textContent = "";
+                document.getElementById("rr-results").textContent = "";
+
+                return;
+            }
+
+            status.textContent =
+                "Total Customers: " + data.total_customers +
+                " | Estimated Billing Time: " +
+                data.estimated_billing_time_seconds + " sec";
+
+            document.getElementById("fcfs-average").textContent =
+                data.fcfs.average_waiting_time + " sec";
+
+            document.getElementById("sjf-average").textContent =
+                data.sjf.average_waiting_time + " sec";
+
+            document.getElementById("rr-average").textContent =
+                data.round_robin.average_waiting_time + " sec";
+
+            // FCFS Results
+            document.getElementById("fcfs-results").innerHTML =
+                data.fcfs.token_ids.map((token, index) => `
+                    <p>
+                        T${String(token).padStart(3, '0')}
+                        - Waiting Time: ${data.fcfs.waiting_times[index]} sec
+                    </p>
+                `).join("");
+
+            // SJF Results
+            document.getElementById("sjf-results").innerHTML =
+                data.sjf.results.map(item => `
+                    <p>
+                        T${String(item.token_id).padStart(3, '0')}
+                        - Burst Time: ${item.burst_time} sec
+                        - Waiting Time: ${item.waiting_time} sec
+                    </p>
+                `).join("");
+
+            // Round Robin Results
+            document.getElementById("rr-results").innerHTML =
+                data.round_robin.token_ids.map((token, index) => `
+                    <p>
+                        T${String(token).padStart(3, '0')}
+                        - Waiting Time: ${data.round_robin.waiting_times[index]} sec
+                    </p>
+                `).join("");
+
+        })
+        .catch(error => {
+            console.log("Member 3 scheduling error:", error);
+
+            document.getElementById("member3-status").textContent =
+                "Unable to load Member 3 scheduling results.";
+        });
+}
+
+
+    // AUTOMATIC REFRESH
+
+updateStaffDashboard();
+updateCpuScheduling();
+updateMember3Scheduling();
+
+setInterval(updateStaffDashboard, 5000);
+setInterval(updateCpuScheduling, 5000);
+setInterval(updateMember3Scheduling, 5000);
+
+</script>
+
+</body>
+</html>

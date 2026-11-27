@@ -67,10 +67,10 @@
 
         .map {
             display: grid;
-            grid-template-columns: repeat(5, minmax(125px, 1fr));
+            grid-template-columns: repeat(4, minmax(125px, 1fr));
             gap: 12px;
             margin: 0 0 25px;
-            min-width: 700px;
+            min-width: 560px;
         }
 
         .aisle {
@@ -88,6 +88,10 @@
             background: #d1fae5;
             border: 3px solid #059669;
         }
+        .route-aisle {
+            background: #ecfdf5;
+            border: 3px dashed #10b981;
+        }
 
         .shelf {
             background: white;
@@ -103,6 +107,21 @@
             font-weight: bold;
             border: 2px solid #047857;
         }
+        .checkout {
+    background-color: #9644b6;
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.checkout:hover {
+    background-color: #bd38c2;
+}
 
         /* Visual continuation of route inside selected aisle */
         .route-entry {
@@ -164,7 +183,7 @@
         <p>Location: {{ destination.shelf }}</p>
         <p><strong>Suggested Route:</strong></p>
         <p>{{ route_text }}</p>
-        <p>Follow the green route line to the highlighted shelf.</p>
+        <p>Follow the highlighted green aisles to reach your selected product..</p>
     </div>
 
     {% else %}
@@ -220,81 +239,64 @@
 
         {% endif %}
 
-        <div class="map">
+<div class="map">
 
-            <div class="aisle {% if destination and destination.aisle == 'Aisle 1' %}selected-aisle{% endif %}">
-                <h3>Aisle 1</h3>
-
-                {% if destination and destination.aisle == 'Aisle 1' %}
-                    <div class="route-entry">↓ Follow Route</div>
-                {% endif %}
-
-                <div class="shelf">Shelf 1</div>
-                <div class="shelf {% if selected_product == 'Milk' %}selected-shelf{% endif %}">
-                    Shelf 2 - Milk
-                </div>
-            </div>
-
-            <div class="aisle {% if destination and destination.aisle == 'Aisle 2' %}selected-aisle{% endif %}">
-                <h3>Aisle 2</h3>
-
-                {% if destination and destination.aisle == 'Aisle 2' %}
-                    <div class="route-entry">↓ Follow Route</div>
-                {% endif %}
-
-                <div class="shelf {% if selected_product == 'Rice' %}selected-shelf{% endif %}">
-                    Shelf 1 - Rice
-                </div>
-                <div class="shelf">Shelf 2</div>
-                <div class="shelf {% if selected_product == 'Sugar' %}selected-shelf{% endif %}">
-                    Shelf 3 - Sugar
-                </div>
-            </div>
-
-            <div class="aisle {% if destination and destination.aisle == 'Aisle 3' %}selected-aisle{% endif %}">
-                <h3>Aisle 3</h3>
-
-                {% if destination and destination.aisle == 'Aisle 3' %}
-                    <div class="route-entry">↓ Follow Route</div>
-                {% endif %}
-
-                <div class="shelf">Shelf 1</div>
-                <div class="shelf {% if selected_product == 'Bread' %}selected-shelf{% endif %}">
-                    Shelf 2 - Bread
-                </div>
-            </div>
-
-            <div class="aisle {% if destination and destination.aisle == 'Aisle 4' %}selected-aisle{% endif %}">
-                <h3>Aisle 4</h3>
-
-                {% if destination and destination.aisle == 'Aisle 4' %}
-                    <div class="route-entry">↓ Follow Route</div>
-                {% endif %}
-
-                <div class="shelf {% if selected_product == 'Biscuits' %}selected-shelf{% endif %}">
-                    Shelf 1 - Biscuits
-                </div>
-                <div class="shelf">Shelf 2</div>
-            </div>
-
-            <div class="aisle {% if destination and destination.aisle == 'Aisle 5' %}selected-aisle{% endif %}">
-                <h3>Aisle 5</h3>
-
-                {% if destination and destination.aisle == 'Aisle 5' %}
-                    <div class="route-entry">↓ Follow Route</div>
-                {% endif %}
-
-                <div class="shelf">Shelf 1</div>
-                <div class="shelf {% if selected_product == 'Cooking Oil' %}selected-shelf{% endif %}">
-                    Shelf 2 - Cooking Oil
-                </div>
-            </div>
-
+    <!-- Aisle 1 -->
+    <div class="aisle {% if 'aisle1' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 1' %}selected-aisle{% endif %}">
+        <h3>Aisle 1</h3>
+        <div class="shelf {% if selected_product == 'Bread' %}selected-shelf{% endif %}">
+            Section A - Bread
         </div>
+    </div>
 
-        <div class="checkout">
-            CHECKOUT COUNTERS
+    <!-- Aisle 2 -->
+    <div class="aisle {% if 'aisle2' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 2' %}selected-aisle{% endif %}">
+        <h3>Aisle 2</h3>
+        <div class="shelf {% if selected_product == 'Biscuits' %}selected-shelf{% endif %}">
+            Section A - Biscuits
         </div>
+    </div>
+
+    <!-- Aisle 3 -->
+    <div class="aisle {% if 'aisle3' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 3' %}selected-aisle{% endif %}">
+        <h3>Aisle 3</h3>
+        <div class="shelf {% if selected_product == 'Milk' %}selected-shelf{% endif %}">
+            Section B - Milk
+        </div>
+    </div>
+
+    <!-- Aisle 4 -->
+    <div class="aisle {% if 'aisle4' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 4' %}selected-aisle{% endif %}">
+        <h3>Aisle 4</h3>
+        <div class="shelf">No products listed</div>
+    </div>
+
+    <!-- Aisle 5 -->
+    <div class="aisle {% if 'aisle5' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 5' %}selected-aisle{% endif %}">
+        <h3>Aisle 5</h3>
+        <div class="shelf {% if selected_product == 'Rice' %}selected-shelf{% endif %}">
+            Section C - Rice
+        </div>
+    </div>
+
+    <!-- Aisle 6 -->
+    <div class="aisle {% if 'aisle6' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 6' %}selected-aisle{% endif %}">
+        <h3>Aisle 6</h3>
+        <div class="shelf">No products listed</div>
+    </div>
+
+    <!-- Aisle 7 -->
+    <div class="aisle {% if 'aisle7' in bfs_route %}route-aisle{% endif %} {% if destination and destination.aisle == 'Aisle 7' %}selected-aisle{% endif %}">
+        <h3>Aisle 7</h3>
+        <div class="shelf {% if selected_product == 'Shampoo' %}selected-shelf{% endif %}">
+            Section B - Shampoo
+        </div>
+    </div>
+
+</div>
+        <button class="checkout" onclick="window.location.href='/checkout'">
+    CHECKOUT COUNTERS
+</button>
 
     </div>
 
@@ -323,8 +325,7 @@ if (selectedProduct) {
                 <h3>Navigation Information</h3>
                 <p>Product: ${data.product}</p>
                 <p>Aisle: ${data.aisle}</p>
-                <p>Shelf: ${data.shelf}</p>
-                <p>Starting Point: ${data.source}</p>
+                <p>Section: ${data.section}</p>                <p>Starting Point: ${data.source}</p>
             `;
         })
         .catch(error => {

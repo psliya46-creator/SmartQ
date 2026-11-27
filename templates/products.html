@@ -75,18 +75,24 @@
 
     <div id="result"></div>
 
+<p>
+    Can't find a product?
+    <a href="{{ url_for('product_request') }}">
+        Request a Missing Product
+    </a>
+</p>
+
     <br>
     <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
 
     <script>
         const products = [
-            { name: "Milk", aisle: "Aisle 1", shelf: "Shelf 2" },
-            { name: "Rice", aisle: "Aisle 2", shelf: "Shelf 1" },
-            { name: "Bread", aisle: "Aisle 3", shelf: "Shelf 2" },
-            { name: "Sugar", aisle: "Aisle 2", shelf: "Shelf 3" },
-            { name: "Biscuits", aisle: "Aisle 4", shelf: "Shelf 1" },
-            { name: "Cooking Oil", aisle: "Aisle 5", shelf: "Shelf 2" }
-        ];
+    { name: "Milk", aisle: "Aisle 3", shelf: "Section B" },
+    { name: "Bread", aisle: "Aisle 1", shelf: "Section A" },
+    { name: "Rice", aisle: "Aisle 5", shelf: "Section C" },
+    { name: "Biscuits", aisle: "Aisle 2", shelf: "Section A" },
+    { name: "Shampoo", aisle: "Aisle 7", shelf: "Section B" }
+];
 
         let selectedProduct = null;
 
@@ -115,8 +121,15 @@
             } else {
                 selectedProduct = null;
 
-                result.innerHTML =
-                    "<p>Product not found. Please try another name.</p>";
+                result.innerHTML = `
+    <div class="result">
+        <h3>Product Not Found</h3>
+        <p>Sorry, this product is not currently listed.</p>
+        <a href="{{ url_for('product_request') }}">
+            Request This Product
+        </a>
+    </div>
+`;
             }
         }
 
