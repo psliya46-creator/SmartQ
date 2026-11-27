@@ -1,48 +1,149 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartQ - Smart Queue Management</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f0ff;
-            text-align: center;
-            padding: 100px 20px;
-        }
 
-        h1 {
-            color: #5935a5;
-            font-size: 45px;
-        }
+    <title>SmartQ | Shop Smart. Wait Less.</title>
 
-        p {
-            color: #444;
-            font-size: 18px;
-        }
-
-        button {
-            background: #5935a5;
-            color: white;
-            padding: 14px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-    </style>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Welcome to SmartQ!</h1>
+    <!-- Navigation Bar -->
+    <header class="navbar">
 
-    <p>Smart Queue Management and Product Navigation System</p>
+        <div class="logo">SmartQ</div>
 
-    <p>Shop Smart. Wait Less.</p>
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </nav>
 
-    <button>Get Started</button>
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Shop Smart.<br>
+                Wait <span>Less.</span>
+            </h1>
+            {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p style="color: green; font-weight: bold;">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endwith %}
+
+            <p>
+                Welcome to SmartQ – your intelligent supermarket
+                queue management and product navigation system.
+                Save time, find products easily and enjoy a
+                smarter shopping experience.
+            </p>
+
+            <a href="{{ url_for('register') }}">Get Started</a>
+
+        </div>
+
+        <div class="hero-icon">
+            🛒
+        </div>
+
+    </section>
+
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+
+        <h2>Smart Shopping Features</h2>
+
+        <p class="section-description">
+            Everything you need for a convenient shopping experience.
+        </p>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+
+                <div class="icon">🎫</div>
+
+                <h3>Smart Queue</h3>
+
+                <p>
+                    Get a digital token and track your
+                    billing queue position and waiting time.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="icon">🗺️</div>
+
+                <h3>Product Navigation</h3>
+
+                <p>
+                    Search for products and easily find
+                    their aisle and shelf locations.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="icon">⚡</div>
+
+                <h3>Smart Counter</h3>
+
+                <p>
+                    Get a suitable billing counter
+                    recommendation based on queue conditions.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="features" id="about">
+
+        <h2>About SmartQ</h2>
+
+        <p class="section-description">
+            SmartQ combines digital queue management,
+            product navigation and intelligent scheduling
+            to improve the supermarket shopping experience.
+        </p>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            © 2026 SmartQ | Shop Smart. Wait Less.
+        </p>
+
+    </footer>
 
 </body>
 </html>

@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Checkout Counters</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #5935a5;
+        }
+
+        .counter {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 400px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        button {
+            background: #5935a5;
+            color: rgb(255, 255, 255);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>SmartQ Checkout Counters</h1>
+<div class="counter">
+    <h2>Counter 1</h2>
+    <h3>{{ counter1_status }}</h3>
+    <p>Customers waiting: {{ counter1_count }}</p>
+</div>
+
+<div class="counter">
+    <h2>Counter 2</h2>
+    <h3>{{ counter2_status }}</h3>
+    <p>Customers waiting: {{ counter2_count }}</p>
+</div>
+
+<div class="counter">
+    <h2>Recommended Counter</h2>
+    <h3>{{ recommended_counter }}</h3>
+    <p>Recommended based on the shorter queue.</p>
+</div>
+
+
+    <button onclick="window.location.href='/dashboard'">
+        Back to Dashboard
+    </button>
+
+</body>
+</html>

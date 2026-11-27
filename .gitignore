@@ -5,9 +5,11 @@ __pycache__/
 
 # Virtual environment
 venv/
+.venv/
 
 # Environment variables and secrets
 .env
+.env.*
 
 # Database files
 *.db
@@ -19,3 +21,24 @@ venv/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Backup files
+
+*_backup.py
+*.bak
+*.backup
+*.backup.*
+app_before_*.py
+templates/staff_backup.html
+app_backup.py
+*_before_*.html
+README_before_*.md
+.gitignore.backup
+
+# Temporary integration files
+Integration_work.zip
+member4_integration_staging/
+
+# Compiled test executables
+queue_engine/*.exe
+c_engine_lib/*.exe

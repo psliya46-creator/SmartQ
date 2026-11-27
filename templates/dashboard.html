@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - Customer Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5935a5;
+        }
+
+        .dashboard {
+            max-width: 700px;
+            margin: 30px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h3 {
+            color: #5935a5;
+        }
+
+        button {
+            background: #5935a5;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            background: #5935a5;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin: 5px;
+        }
+
+        .paused {
+            color: #b36b00;
+            font-weight: bold;
+        }
+
+        .ready {
+            color: green;
+            font-weight: bold;
+        }
+
+        .completed {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to SmartQ, {{ name }}!</h1>
+    <p>Your smart supermarket experience starts here.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="dashboard" id="dashboard">
+
+        <!-- Queue Token Card -->
+        <div class="card" id="token-card">
+            <h3>My Queue Token</h3>
+
+            {% if token %}
+                <p id="token-number">Token #{{ token['token_id'] }}</p>
+                <p id="token-status">Status: {{ token['status'] }}</p>
+
+                {% if token['status'] == 'COMPLETED' %}
+                    <p id="token-readiness" class="completed">Checkout Completed!</p>
+                {% elif token['readiness'] == 'NOT_READY' %}
+                    <p id="token-readiness" class="paused">Paused - Not Ready</p>
+                {% else %}
+                    <p id="token-readiness" class="ready">Ready for Billing</p>
+                {% endif %}
+            {% else %}
+                <p id="token-number">Not Joined Yet</p>
+                <p id="token-status">Status: --</p>
+                <p id="token-readiness">--</p>
+            {% endif %}
+        </div>
+
+        <!-- Queue Position Card -->
+        <div class="card" id="position-card">
+            <h3>Queue Position</h3>
+
+            {% if token and token['status'] == 'COMPLETED' %}
+                <p id="queue-position">Completed</p>
+            {% elif token and token['readiness'] == 'READY' %}
+                <p id="queue-position">{{ queue_position }}</p>
+            {% elif token %}
+                <p id="queue-position">Paused</p>
+            {% else %}
+                <p id="queue-position">--</p>
+            {% endif %}
+        </div>
+
+        <!-- Estimated Waiting Time Card -->
+        <div class="card" id="wait-card">
+            <h3>Estimated Waiting Time</h3>
+
+            {% if token and token['status'] == 'COMPLETED' %}
+                <p id="estimated-wait">0 minutes</p>
+            {% elif token and token['readiness'] == 'READY' %}
+                <p id="estimated-wait">{{ estimated_wait }} minutes</p>
+            {% elif token %}
+                <p id="estimated-wait">Paused</p>
+            {% else %}
+                <p id="estimated-wait">-- minutes</p>
+            {% endif %}
+        </div>
+
+        <!-- Assigned Counter Card -->
+        <div class="card" id="counter-card">
+            <h3>Assigned Counter</h3>
+
+            {% if token and token['counter'] %}
+                <p id="assigned-counter">Counter {{ token['counter'] }}</p>
+            {% else %}
+                <p id="assigned-counter">Not Assigned</p>
+            {% endif %}
+        </div>
+
+    </div>
+        <!-- Feedback Section -->
+    <div id="feedback-section" style="display: none; margin: 20px;">
+        <h3>Checkout Completed!</h3>
+        <p>Please share your shopping experience.</p>
+
+        <a id="feedback-link" href="#">
+            <button type="button">Give Feedback</button>
+        </a>
+    </div>
+
+    <div id="queue-actions">
+    {% if not token or token['status'] in ['COMPLETED', 'CANCELLED'] %}
+
+        {% if token and token['status'] == 'COMPLETED' %}
+            <p class="completed">Thank you for shopping with SmartQ!</p>
+        {% elif token and token['status'] == 'CANCELLED' %}
+            <p class="paused">Your queue token has been cancelled.</p>
+        {% endif %}
+
+        <form action="{{ url_for('join_queue') }}" method="POST">
+            <button type="submit">Join Queue</button>
+        </form>
+
+    {% elif token['status'] == 'WAITING' %}
+
+        {% if token['readiness'] == 'READY' %}
+            <form action="{{ url_for('not_ready') }}" method="POST">
+                <button type="submit">Not Ready Yet</button>
+            </form>
+        {% else %}
+            <form action="{{ url_for('ready') }}" method="POST">
+                <button type="submit">I'm Ready</button>
+            </form>
+        {% endif %}
+
+        <form action="{{ url_for('cancel_queue') }}" method="POST"
+              onsubmit="return confirm('Are you sure you want to cancel your queue token?');">
+            <button type="submit">Cancel Queue</button>
+        </form>
+
+    {% endif %}
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('products') }}">
+    <button type="button">Search Products</button>
+</a>
+<a href="{{ url_for('my_product_requests') }}">
+    <button type="button">My Product Requests</button>
+</a>
+
+<a href="{{ url_for('product_request') }}">
+    <button type="button">Request a Missing Product</button>
+</a>
+
+<br>
+
+    <button onclick="location.href='/'">Back to Home</button>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+        Logout
+    </a>
+
+<script>
+    function updateQueueActions(status, readiness, hasToken = true) {
+        const actions = document.getElementById('queue-actions');
+
+        if (!hasToken || status === "COMPLETED" || status === "CANCELLED") {
+            actions.innerHTML = `
+                <form action="{{ url_for('join_queue') }}" method="POST">
+                    <button type="submit">Join Queue</button>
+                </form>`;
+            return;
+        }
+
+        if (status === "WAITING") {
+            const readinessButton = readiness === "NOT_READY"
+                ? `
+                    <form action="{{ url_for('ready') }}" method="POST">
+                        <button type="submit">I'm Ready</button>
+                    </form>`
+                : `
+                    <form action="{{ url_for('not_ready') }}" method="POST">
+                        <button type="submit">Not Ready Yet</button>
+                    </form>`;
+
+            actions.innerHTML = `
+                ${readinessButton}
+                <form action="{{ url_for('cancel_queue') }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to cancel your queue token?');">
+                    <button type="submit">Cancel Queue</button>
+                </form>`;
+        }
+    }
+
+    function updateDashboard() {
+
+        fetch('/api/queue_status')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to fetch queue status");
+                }
+                return response.json();
+            })
+            .then(data => {
+
+                const tokenNumber = document.getElementById('token-number');
+                const tokenStatus = document.getElementById('token-status');
+                const tokenReadiness = document.getElementById('token-readiness');
+                const queuePosition = document.getElementById('queue-position');
+                const estimatedWait = document.getElementById('estimated-wait');
+                const assignedCounter = document.getElementById('assigned-counter');
+
+                if (data.message === "No queue token") {
+                    updateQueueActions(null, null, false);
+                    document.getElementById('feedback-section').style.display = "none";
+                    tokenNumber.textContent = "Not Joined Yet";
+                    tokenStatus.textContent = "Status: --";
+                    tokenReadiness.textContent = "--";
+                    queuePosition.textContent = "--";
+                    estimatedWait.textContent = "-- minutes";
+                    assignedCounter.textContent = "Not Assigned";
+                    return;
+                }
+
+                tokenNumber.textContent = "Token #" + data.token_id;
+                tokenStatus.textContent = "Status: " + data.status;
+                updateQueueActions(data.status, data.readiness);
+
+
+if (data.status === "COMPLETED") {
+
+    const feedbackSection = document.getElementById('feedback-section');
+    const feedbackLink = document.getElementById('feedback-link');
+
+    if (data.feedback_exists === false) {
+        feedbackSection.style.display = "block";
+        feedbackLink.href = "/feedback/" + data.token_id;
+    } else {
+        feedbackSection.style.display = "none";
+    }
+
+    tokenReadiness.textContent = "Checkout Completed!";
+    tokenReadiness.className = "completed";
+    queuePosition.textContent = "Completed";
+    estimatedWait.textContent = "0 minutes";
+}
+else if (data.status === "CANCELLED") {
+
+    document.getElementById('feedback-section').style.display = "none";
+
+    tokenReadiness.textContent = "Cancelled";
+    tokenReadiness.className = "paused";
+    queuePosition.textContent = "--";
+    estimatedWait.textContent = "-- minutes";
+}
+else if (data.readiness === "NOT_READY") {
+
+    document.getElementById('feedback-section').style.display = "none";
+
+    tokenReadiness.textContent = "Paused - Not Ready";
+    tokenReadiness.className = "paused";
+    queuePosition.textContent = "Paused";
+    estimatedWait.textContent = "Paused";
+}
+else {
+
+    document.getElementById('feedback-section').style.display = "none";
+
+    tokenReadiness.textContent = "Ready for Billing";
+    tokenReadiness.className = "ready";
+    queuePosition.textContent = data.queue_position ?? "--";
+    estimatedWait.textContent =
+        data.estimated_wait !== null
+        ? data.estimated_wait + " minutes"
+        : "-- minutes";
+}
+
+
+                assignedCounter.textContent = data.counter
+                    ? "Counter " + data.counter
+                    : "Not Assigned";
+
+            })
+            .catch(error => {
+                console.log("Dashboard update error:", error);
+            });
+    }
+
+    // Update dashboard every 5 seconds
+    setInterval(updateDashboard, 5000);
+</script>
+</body>
+</html>
