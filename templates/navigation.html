@@ -435,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 throw new Error(data.error || "Checkpoint update failed");
                             }
 
-                            routeNodes = data.route || [];
+                            routeNodes = Array.isArray(data.route) ? data.route : [];
 
 if (data.current_position === data.destination) {
     currentStep = Math.max(0, routeNodes.length - 1);
@@ -444,6 +444,7 @@ if (data.current_position === data.destination) {
 }
 
 drawBfsRoute();
+
 
 if (data.current_position === data.destination) {
     qrStatus.textContent = "🎉 DESTINATION REACHED! You have arrived at " +
@@ -562,19 +563,22 @@ function updateCustomerPosition() {
     setCircle(customerMarker, point);
     setCircle(miniCustomerPosition, point);
 
-    // Calculate progress using original and remaining BFS distances
-const originalDistance = Math.max(0, originalRouteNodes.length - 1);
-const remainingDistance = Math.max(0, routeNodes.length - 1);
+        // Calculate progress using the original BFS route.
+    let percentage = 0;
 
-let percentage = 100;
+    if (originalRouteNodes.length <= 1) {
+        percentage = 100;
+    } else {
+        const originalIndex = originalRouteNodes.indexOf(currentNode);
 
-if (originalDistance > 0) {
-    percentage = Math.round(
-        ((originalDistance - remainingDistance) / originalDistance) * 100
-    );
+        if (originalIndex !== -1) {
+            percentage = Math.round(
+                (originalIndex / (originalRouteNodes.length - 1)) * 100
+            );
+        }
+    }
 
     percentage = Math.max(0, Math.min(100, percentage));
-}
 
     const label = getNodeLabel(currentNode);
 
