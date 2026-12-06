@@ -1,7 +1,7 @@
 
 import sqlite3
 import os
-
+from werkzeug.security import generate_password_hash
 
 def enforce_feedback_constraints(conn):
     duplicates = conn.execute("""
@@ -204,7 +204,46 @@ def create_tables():
     finally:
         conn.close()
 
+def create_initial_staff():
+    email = os.environ.get("SMARTQ_STAFF_EMAIL", "").strip().lower()
+    password = os.environ.get("SMARTQ_STAFF_PASSWORD", "")
+    name = os.environ.get("SMARTQ_STAFF_NAME", "SmartQ Staff").strip()
 
+    if not email or not password:
+        return
+
+    if len(password) < 12:
+        raise ValueError("Staff password must be at least 12 characters.")
+
+    conn = get_db_connection()
+
+    try:
+        existing = conn.execute(
+            "SELECT role FROM users WHERE email = ?",
+            (email,)
+        ).fetchone()
+
+        if existing:
+            if existing["role"] != "staff":
+                raise ValueError(
+                    "The configured staff email already belongs "
+                    "to a non-staff account."
+                )
+            return
+
+        conn.execute("""
+            INSERT INTO users (name, email, password_hash, role)
+            VALUES (?, ?, ?, 'staff')
+        """, (
+            name,
+            email,
+            generate_password_hash(password)
+        ))
+
+        conn.commit()
+
+    finally:
+        conn.close()
 if __name__ == "__main__":
     create_tables()
     print("SmartQ database created successfully!")

@@ -1,7 +1,7 @@
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session,jsonify
 import os
-from database import get_db_connection, create_tables
+from database import get_db_connection, create_tables, create_initial_staff
 from smartq_engine import calculate_queue_metrics
 from linked_queue import LinkedQueue
 import time
@@ -20,6 +20,7 @@ app = Flask(__name__)
 app.secret_key = os.environ["SMARTQ_SECRET_KEY"]
 
 create_tables()
+create_initial_staff()
 print("MAP FILE:", map_module.__file__)
 print("MAP COUNT:", len(supermarket_map))
 print("MAP NODES:", list(supermarket_map.keys()))
