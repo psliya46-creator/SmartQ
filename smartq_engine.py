@@ -1,6 +1,7 @@
 
 import ctypes
 import time
+import os
 from pathlib import Path
 
 
@@ -58,10 +59,16 @@ READINESS_MAP = {
 # 4. LOAD WINDOWS DLL
 # --------------------------------------------------
 
+LIBRARY_NAME = (
+    "smartq_queue.dll"
+    if os.name == "nt"
+    else "smartq_queue.so"
+)
+
 DLL_PATH = (
     Path(__file__).resolve().parent
     / "c_engine_lib"
-    / "smartq_queue.dll"
+    / LIBRARY_NAME
 )
 
 if not DLL_PATH.is_file():

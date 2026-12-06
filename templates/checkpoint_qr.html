@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQ - QR Checkpoints</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f7f4;
+            color: #183b2b;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, .intro {
+            text-align: center;
+        }
+
+        .intro {
+            color: #52675b;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 22px 0;
+            flex-wrap: wrap;
+        }
+
+        button, .back-link {
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 20px;
+            background: #176b45;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .back-link:hover {
+            background: #105334;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .qr-card {
+            background: white;
+            border: 1px solid #dce8df;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            break-inside: avoid;
+        }
+
+        .qr-card h2 {
+            font-size: 19px;
+            margin: 0 0 12px;
+        }
+
+        .qr-code {
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-code img, .qr-code canvas {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .checkpoint-id {
+            color: #637568;
+            font-size: 13px;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        #status {
+            text-align: center;
+            margin: 15px;
+            font-weight: bold;
+        }
+
+        .category-title {
+            margin: 30px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dce8df;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 5px;
+            }
+
+            .actions, .intro, #status {
+                display: none;
+            }
+
+            .qr-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .qr-card {
+                border: 1px solid #aaa;
+                padding: 12px;
+            }
+
+            .qr-card h2 {
+                font-size: 15px;
+            }
+
+            .qr-code {
+                min-height: 130px;
+            }
+
+            .qr-code img, .qr-code canvas {
+                max-width: 130px;
+            }
+
+            .category-title {
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <h1>SmartQ QR Checkpoints</h1>
+
+    <p class="intro">
+        Automatically generated QR codes for all supermarket
+        aisles and product shelf locations.
+        Print and place each QR label at its matching location.
+    </p>
+
+    <div class="actions">
+        <button onclick="window.print()">Print QR Labels</button>
+
+        <a class="back-link" href="{{ url_for('navigation') }}">
+            Back to Navigation
+        </a>
+    </div>
+
+    <p id="status">Generating QR codes...</p>
+
+    <h2 class="category-title">Supermarket Checkpoints</h2>
+
+    <section class="qr-grid" id="qrGrid"></section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Automatically receive all checkpoint IDs from supermarket_map.py
+    const checkpointIds = {{ checkpoint_ids|tojson }};
+    const grid = document.getElementById("qrGrid");
+    const status = document.getElementById("status");
+
+    // Convert checkpoint IDs into readable labels
+    function getCheckpointLabel(checkpoint) {
+
+        const specialLabels = {
+            "entrance": "Entrance",
+            "checkout": "Checkout",
+            "fruits_shelf": "Fruits Shelf",
+            "vegetables_shelf": "Vegetables Shelf",
+            "tea_coffee_shelf": "Tea and Coffee Shelf",
+            "ready_to_eat_shelf": "Ready-to-Eat Shelf"
+        };
+
+        if (specialLabels[checkpoint]) {
+            return specialLabels[checkpoint];
+        }
+
+        if (checkpoint.startsWith("aisle")) {
+            return "Aisle " + checkpoint.replace("aisle", "");
+        }
+
+        return checkpoint
+            .replace("_shelf", "")
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase())
+            + " Shelf";
+    }
+
+    if (typeof QRCode === "undefined") {
+        status.textContent =
+            "QR library could not load. Check your internet connection.";
+        return;
+    }
+
+    if (!Array.isArray(checkpointIds) || checkpointIds.length === 0) {
+        status.textContent = "No supermarket checkpoints were found.";
+        return;
+    }
+
+    // Remove duplicate checkpoint IDs
+    const uniqueCheckpoints = [...new Set(checkpointIds)];
+
+    uniqueCheckpoints.forEach(checkpoint => {
+
+        const card = document.createElement("article");
+        card.className = "qr-card";
+
+        const heading = document.createElement("h2");
+        heading.textContent = getCheckpointLabel(checkpoint);
+
+        const qr = document.createElement("div");
+        qr.className = "qr-code";
+
+        const id = document.createElement("p");
+        id.className = "checkpoint-id";
+        id.textContent = checkpoint;
+
+        card.append(heading, qr, id);
+        grid.appendChild(card);
+
+        // QR contains the exact BFS map node ID
+        new QRCode(qr, {
+            text: checkpoint,
+            width: 150,
+            height: 150,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+
+    });
+
+    status.textContent =
+        uniqueCheckpoints.length +
+        " supermarket checkpoint QR codes generated successfully.";
+
+});
+</script>
+
+</body>
+</html>

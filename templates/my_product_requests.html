@@ -6,107 +6,399 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Product Requests - SmartQ</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --green: #176b45;
+            --green-dark: #104d34;
+            --mint: #e5f4eb;
+            --cream: #f7f8f2;
+            --text: #20352b;
+            --muted: #718078;
+            --border: #e3eae4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            padding: 30px;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 10% 10%, #e2f3e8 0, transparent 32%),
+                var(--cream);
+            padding: 24px;
+        }
+
+        .navbar {
+            max-width: 1150px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 4px 30px;
+        }
+
+        .logo {
+            color: var(--green);
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            text-decoration: none;
+        }
+
+        .nav-link {
+            color: var(--green);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 11px 17px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: white;
+            transition: .25s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--mint);
+            transform: translateY(-2px);
         }
 
         .container {
-            max-width: 750px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
+            max-width: 1050px;
+            margin: 25px auto 60px;
+            animation: appear .6s ease both;
         }
 
-        h2 {
-            text-align: center;
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 11px;
+        }
+
+        h1 {
+            font-size: clamp(27px, 5vw, 36px);
+            letter-spacing: -1.4px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .request-panel {
+            background: rgba(255,255,255,.96);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 27px;
+            box-shadow: 0 15px 45px rgba(28,75,48,.07);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+            letter-spacing: -.4px;
+        }
+
+        .panel-tag {
+            color: var(--green);
+            background: var(--mint);
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 14px;
         }
 
         table {
             width: 100%;
+            min-width: 680px;
             border-collapse: collapse;
-            margin-top: 25px;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
         }
 
         th {
-            background: #2563eb;
-            color: white;
+            background: #eff6ef;
+            color: #42614d;
+            text-align: left;
+            padding: 16px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #edf1ed;
+            color: #52645a;
+            font-size: 13px;
+            line-height: 1.6;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background .2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8fbf7;
+        }
+
+        td:first-child {
+            color: var(--text);
+            font-weight: 700;
         }
 
         .status {
-            font-weight: bold;
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 30px;
+            background: var(--mint);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
         }
 
         .empty {
             text-align: center;
-            padding: 25px;
-            color: #666;
+            padding: 55px 20px;
+            color: var(--muted);
         }
 
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            color: #2563eb;
+        .empty-icon {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 17px;
+            border-radius: 20px;
+            background: var(--mint);
+            font-size: 29px;
+        }
+
+        .empty h3 {
+            color: var(--text);
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 18px;
+            border-radius: 11px;
             text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .25s ease;
+        }
+
+        .primary {
+            color: white;
+            background: var(--green);
+            box-shadow: 0 6px 15px rgba(23,107,69,.15);
+        }
+
+        .primary:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+        }
+
+        .secondary {
+            color: var(--green);
+            background: white;
+            border: 1px solid var(--border);
+        }
+
+        .secondary:hover {
+            background: var(--mint);
+            transform: translateY(-2px);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #98a39b;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .request-panel {
+                padding: 18px;
+                border-radius: 17px;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .action-link {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<nav class="navbar">
+    <a class="logo" href="{{ url_for('dashboard') }}">SmartQ.</a>
+    <a class="nav-link" href="{{ url_for('dashboard') }}">← Dashboard</a>
+</nav>
 
-    <h2>My Product Requests</h2>
+<main class="container">
 
-    {% if requests %}
+    <header class="page-heading">
+        <p class="eyebrow">Shopping Assistant</p>
+        <h1>My Product Requests</h1>
+        <p class="subtitle">
+            Keep track of the products you've requested for your supermarket.
+        </p>
+    </header>
 
-    <table>
-        <tr>
-            <th>Product</th>
-            <th>Description</th>
-            <th>Status</th>
-            <th>Date</th>
-        </tr>
+    <section class="request-panel">
 
-        {% for item in requests %}
-        <tr>
-            <td>{{ item['product_name'] }}</td>
-            <td>{{ item['description'] or '-' }}</td>
-            <td class="status">{{ item['status'] }}</td>
-            <td>{{ item['created_at'] }}</td>
-        </tr>
-        {% endfor %}
+        <div class="panel-header">
+            <h2>Request History</h2>
+            <span class="panel-tag">Your submissions</span>
+        </div>
 
-    </table>
+        {% if requests %}
 
-    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
 
-    <p class="empty">
-        You haven't submitted any product requests yet.
+                <tbody>
+                    {% for item in requests %}
+                    <tr>
+                        <td>{{ item['product_name'] }}</td>
+                        <td>{{ item['description'] or '-' }}</td>
+                        <td>
+                            <span class="status">
+                                {{ item['status'] }}
+                            </span>
+                        </td>
+                        <td>{{ item['created_at'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            <div class="empty-icon">🛍️</div>
+            <h3>No product requests yet</h3>
+            <p>
+                You haven't submitted any product requests.
+                Start by requesting a product you'd like to find.
+            </p>
+        </div>
+
+        {% endif %}
+
+        <div class="actions">
+            <a class="action-link primary"
+               href="{{ url_for('product_request') }}">
+                + Request Another Product
+            </a>
+
+            <a class="action-link secondary"
+               href="{{ url_for('dashboard') }}">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </section>
+
+    <p class="footer-note">
+        SmartQ · Smarter Shopping, Shorter Queues
     </p>
 
-    {% endif %}
-
-    <a href="{{ url_for('product_request') }}">
-        + Request Another Product
-    </a>
-
-    <br>
-
-    <a href="{{ url_for('dashboard') }}">
-        Back to Dashboard
-    </a>
-
-</div>
+</main>
 
 </body>
 </html>

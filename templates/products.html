@@ -4,145 +4,884 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartQ - Product Search</title>
+    <meta name="theme-color" content="#176b45">
+    <title>SmartQ - Explore Products</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
+        :root {
+            --green: #176b45;
+            --dark-green: #105337;
+            --mint: #e8f3eb;
+            --cream: #f8faf7;
+            --text: #202c25;
+            --muted: #758078;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f0ff;
             margin: 0;
-            padding: 30px;
+            background: var(--cream);
+            color: var(--text);
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+
+        .products-navbar {
+            min-height: 76px;
+            padding: 0 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-bottom: 1px solid #e8eee9;
+        }
+
+        .products-logo {
+            font-size: 27px;
+            font-weight: 850;
+            letter-spacing: -1px;
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .products-nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .products-nav-links a {
+            text-decoration: none;
+            color: #647168;
+            font-size: 13px;
+            font-weight: 650;
+            transition: color .2s ease;
+        }
+
+        .products-nav-links a:hover { color: var(--green); }
+
+        .products-nav-links .dashboard-link {
+            background: var(--green);
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+        }
+
+        .products-nav-links .dashboard-link:hover {
+            background: var(--dark-green);
+            color: white;
+        }
+
+        .products-hero {
+            padding: 65px 20px 58px;
             text-align: center;
+            background: linear-gradient(135deg, #e8f3eb, #f7faf5);
         }
 
-        h1 {
-            color: #5935a5;
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            background: white;
+            color: var(--green);
+            border: 1px solid #dcebe0;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
         }
 
-        .search-box {
-            max-width: 500px;
-            margin: 30px auto;
+        .products-hero h1 {
+            margin: 20px 0 12px;
+            color: var(--text);
+            font-size: clamp(32px, 5vw, 47px);
+            font-weight: 850;
+            letter-spacing: -1.8px;
         }
 
-        input {
-            width: 70%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+        .products-hero h1 span { color: var(--green); }
+
+        .products-hero > p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
         }
 
-        button {
-            padding: 12px 20px;
-            background: #5935a5;
+        .search-container {
+            max-width: 620px;
+            margin: 30px auto 0;
+            padding: 8px;
+            display: flex;
+            gap: 9px;
+            background: white;
+            border: 1px solid #e1eae3;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(30, 65, 43, .08);
+        }
+
+        .search-container input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 16px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .search-container input::placeholder { color: #a1aaa3; }
+
+        .search-container:focus-within {
+            border-color: #8dbda0;
+            box-shadow: 0 0 0 4px rgba(23, 107, 69, .08);
+        }
+
+        .search-container button {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 11px;
+            background: var(--green);
+            color: white;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .search-container button:hover {
+            background: var(--dark-green);
+            transform: translateY(-2px);
+        }
+
+        .search-hint {
+            margin-top: 15px;
+            color: #89948b;
+            font-size: 12px;
+        }
+
+        .products-content {
+            max-width: 1100px;
+            margin: auto;
+            padding: 45px 25px 65px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .category-card {
+            padding: 24px 15px;
+            text-align: center;
+            background: white;
+            border: 1px solid #e8eee9;
+            border-radius: 17px;
+            box-shadow: 0 5px 18px rgba(30, 65, 43, .035);
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: #a8cdb2;
+            box-shadow: 0 12px 25px rgba(30, 65, 43, .08);
+        }
+
+        .category-card.active {
+            border-color: var(--green);
+            background: var(--mint);
+        }
+
+        .category-icon {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--mint);
+            border-radius: 16px;
+            font-size: 27px;
+        }
+
+        .category-card strong {
+            display: block;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .category-card small {
+            display: block;
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            padding: 20px;
+            background: white;
+            border: 1px solid #e8eee9;
+            border-radius: 16px;
+            box-shadow: 0 5px 18px rgba(30, 65, 43, .035);
+            transition: .25s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #a8cdb2;
+            box-shadow: 0 12px 25px rgba(30, 65, 43, .08);
+        }
+
+        .product-card-image {
+    width: 100%;
+    height: 155px;
+    object-fit: contain;
+    background: #f7faf7;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    padding: 8px;
+}
+
+.product-image-fallback {
+    width: 100%;
+    height: 155px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mint);
+    border-radius: 12px;
+    font-size: 48px;
+    margin-bottom: 14px;
+}
+        .product-card h3 {
+            margin: 0 0 7px;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .product-card p {
+            margin: 5px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .product-card button {
+            width: 100%;
+            margin-top: 13px;
+            padding: 10px;
+            background: var(--mint);
+            color: var(--green);
+            border: none;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .product-card button:hover { background: #d8eadc; }
+
+        #result { margin-top: 30px; }
+
+        .result-card {
+            max-width: 600px;
+            margin: auto;
+            padding: 28px;
+            background: white;
+            border: 1px solid #e3eee5;
+            border-radius: 19px;
+            box-shadow: 0 12px 30px rgba(30, 65, 43, .07);
+            text-align: left;
+            animation: productFade .35s ease both;
+        }
+
+        .result-top {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--mint);
+            border-radius: 16px;
+            font-size: 29px;
+        }
+
+        .result-card h3 {
+            margin: 0 0 6px;
+            color: var(--green);
+            font-size: 21px;
+        }
+
+        .result-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .location-detail {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 0;
+            border-top: 1px solid #edf1ed;
+            font-size: 13px;
+        }
+
+        .location-detail span:first-child { color: var(--muted); }
+        .location-detail strong { color: var(--text); }
+
+        .route-button {
+            width: 100%;
+            margin-top: 17px;
+            padding: 14px;
+            background: var(--green);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 750;
             cursor: pointer;
-            margin: 8px;
+            transition: .2s ease;
         }
 
-        button:hover {
-            background: #402477;
+        .route-button:hover {
+            background: var(--dark-green);
+            transform: translateY(-2px);
         }
 
-        .result {
+        .not-found {
+            max-width: 600px;
+            margin: auto;
+            padding: 28px;
             background: white;
-            max-width: 500px;
-            margin: 20px auto;
-            padding: 20px;
-            border-radius: 12px;
+            border: 1px solid #f0e7d8;
+            border-radius: 18px;
+            text-align: center;
+            animation: productFade .35s ease both;
         }
 
-        a {
-            color: #5935a5;
+        .not-found-icon { font-size: 35px; }
+        .not-found h3 { color: var(--text); }
+
+        .not-found p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .request-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 11px 17px;
+            background: var(--mint);
+            color: var(--green);
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .request-link:hover { background: #d8eadc; }
+
+        .request-banner {
+            margin-top: 45px;
+            padding: 27px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: #edf5ee;
+            border: 1px solid #deebdf;
+            border-radius: 18px;
+        }
+
+        .request-banner h3 {
+            margin: 0 0 8px;
+            color: var(--green);
+            font-size: 17px;
+        }
+
+        .request-banner p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .request-banner a {
+            flex-shrink: 0;
+            padding: 12px 17px;
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .products-footer {
+            padding: 23px;
+            background: white;
+            border-top: 1px solid #e8eee9;
+            color: #8b968e;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        @keyframes productFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .category-grid,
+            .product-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 750px) {
+            .products-navbar { padding: 15px 20px; }
+            .products-nav-links { gap: 12px; }
+            .products-nav-links a { font-size: 11px; }
+            .products-hero { padding: 48px 17px; }
+            .request-banner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .products-nav-links a:not(.dashboard-link) { display: none; }
+            .search-container { flex-direction: column; }
+            .search-container button { width: 100%; }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .category-grid,
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <h1>SmartQ Product Search</h1>
-    <p>Find products easily inside the supermarket.</p>
+<header class="products-navbar">
+    <a class="products-logo" href="{{ url_for('dashboard') }}">SmartQ.</a>
 
-    <div class="search-box">
+    <nav class="products-nav-links">
+        <a href="{{ url_for('product_request') }}">Request Product</a>
+        <a href="{{ url_for('my_product_requests') }}">My Requests</a>
+        <a class="dashboard-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </nav>
+</header>
+
+<section class="products-hero">
+    <span class="hero-tag">✦ SMART SUPERMARKET EXPERIENCE</span>
+
+    <h1>Find what you need.<br><span>Shop smarter.</span></h1>
+
+    <p>
+        Discover products, locate their aisle and shelf,
+        and find the best route through the supermarket.
+    </p>
+
+    <div class="search-container">
         <input
             type="text"
             id="productInput"
-            placeholder="Search for a product..."
+            placeholder="Search product name or brand..."
+            aria-label="Search for a product"
+            onkeydown="if(event.key === 'Enter') searchProduct()"
         >
-        <button onclick="searchProduct()">Search</button>
+
+        <button type="button" onclick="searchProduct()">
+            Search Products →
+        </button>
     </div>
 
-    <div id="result"></div>
+    <div class="search-hint">
+        Search by product name or brand
+    </div>
+</section>
 
-<p>
-    Can't find a product?
-    <a href="{{ url_for('product_request') }}">
-        Request a Missing Product
-    </a>
-</p>
+<main class="products-content">
 
-    <br>
-    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    <div class="section-heading">
+        <h2>Explore Categories</h2>
+        <span id="categoryCount">12 categories</span>
+    </div>
 
-    <script>
-        const products = [
-    { name: "Milk", aisle: "Aisle 3", shelf: "Section B" },
-    { name: "Bread", aisle: "Aisle 1", shelf: "Section A" },
-    { name: "Rice", aisle: "Aisle 5", shelf: "Section C" },
-    { name: "Biscuits", aisle: "Aisle 2", shelf: "Section A" },
-    { name: "Shampoo", aisle: "Aisle 7", shelf: "Section B" }
-];
+    <section class="category-grid" id="categoryGrid">
+        <!-- Categories generated by JavaScript -->
+    </section>
 
-        let selectedProduct = null;
+    <div class="section-heading" style="margin-top: 35px;">
+        <h2 id="listingTitle">Browse Products</h2>
+        <span id="productCount">180 products available</span>
+    </div>
 
-        function searchProduct() {
-            const input = document.getElementById("productInput")
-                .value.trim().toLowerCase();
+    <section class="product-grid" id="productGrid">
+        <!-- Products generated by JavaScript -->
+    </section>
 
-            selectedProduct = products.find(
-                item => item.name.toLowerCase() === input
+    <div id="result" aria-live="polite"></div>
+
+    <section class="request-banner">
+        <div>
+            <h3>Can't find what you're looking for?</h3>
+            <p>
+                Request a missing product and let the SmartQ team
+                know what you need.
+            </p>
+        </div>
+
+        <a href="{{ url_for('product_request') }}">
+            Request a Product →
+        </a>
+    </section>
+
+</main>
+
+<footer class="products-footer">
+    © 2026 SmartQ. Smarter queues, smoother shopping.
+</footer>
+
+<script>
+    // Load the complete product catalogue from Flask
+    const products = {{ product_catalogue | tojson }};
+
+    let selectedProduct = null;
+
+    const categoryGrid = document.getElementById("categoryGrid");
+    const productGrid = document.getElementById("productGrid");
+    const result = document.getElementById("result");
+    const productInput = document.getElementById("productInput");
+
+    // Escape text before inserting catalogue values into HTML
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    // Get all available categories
+    const categories = [...new Set(
+        products.map(product => product.category)
+    )];
+
+    // Generate category cards
+    function loadCategories() {
+        categoryGrid.innerHTML = "";
+
+        categories.forEach(category => {
+            const categoryProducts = products.filter(
+                product => product.category === category
             );
 
-            const result = document.getElementById("result");
+            const icon = categoryProducts[0]?.icon || "🛒";
 
-            if (selectedProduct) {
-                result.innerHTML = `
-                    <div class="result">
-                        <h3>${selectedProduct.name}</h3>
-                        <p>${selectedProduct.aisle}</p>
-                        <p>${selectedProduct.shelf}</p>
+            const card = document.createElement("div");
+            card.className = "category-card";
 
-                        <button onclick="findRoute()">
-                            Find Route
-                        </button>
+            card.innerHTML = `
+                <div class="category-icon">${escapeHTML(icon)}</div>
+                <strong>${escapeHTML(category)}</strong>
+                <small>${categoryProducts.length} products</small>
+            `;
+
+            card.addEventListener("click", () => {
+                selectCategory(category, card);
+            });
+
+            categoryGrid.appendChild(card);
+        });
+
+        document.getElementById("categoryCount").textContent =
+            `${categories.length} categories`;
+    }
+
+    // Display products belonging to a selected category or search
+    function displayProducts(productList) {
+        productGrid.innerHTML = "";
+
+        if (productList.length === 0) {
+            productGrid.innerHTML = `
+                <div class="not-found">
+                    <div class="not-found-icon">🛒</div>
+                    <h3>No Products Found</h3>
+                    <p>Try another product or category.</p>
+                </div>
+            `;
+            return;
+        }
+
+        productList.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+
+            card.innerHTML = `
+    <img
+        class="product-card-image"
+        src="${escapeHTML(product.image || "")}"
+        alt="${escapeHTML(product.name)}"
+        loading="lazy"
+        onerror="this.outerHTML='<div class=&quot;product-image-fallback&quot;>${escapeHTML(product.icon || "🛒")}</div>'"
+    >
+
+    <h3>${escapeHTML(product.name)}</h3>
+
+                <p>Brand: ${escapeHTML(product.brand || "Generic")}</p>
+
+                <p>
+                    Aisle: ${escapeHTML(product.aisle)}
+                    | Section: ${escapeHTML(product.section)}
+                </p>
+
+                <button type="button">View Product</button>
+            `;
+
+            card.querySelector("button").addEventListener("click", () => {
+                selectProduct(product.name);
+            });
+
+            productGrid.appendChild(card);
+        });
+    }
+
+    // Select a category
+    function selectCategory(category, selectedCard) {
+        document.querySelectorAll(".category-card").forEach(card => {
+            card.classList.remove("active");
+        });
+
+        selectedCard.classList.add("active");
+
+        const categoryProducts = products.filter(
+            product => product.category === category
+        );
+
+        document.getElementById("listingTitle").textContent = category;
+
+        document.getElementById("productCount").textContent =
+            `${categoryProducts.length} products`;
+
+        productInput.value = "";
+        result.innerHTML = "";
+        selectedProduct = null;
+
+        displayProducts(categoryProducts);
+    }
+
+    // Select an individual product
+    function selectProduct(name) {
+        const product = products.find(
+            item => item.name.toLowerCase() === name.toLowerCase()
+        );
+
+        if (!product) return;
+
+        selectedProduct = product;
+
+        productInput.value = product.name;
+
+        document.querySelectorAll(".category-card").forEach(card => {
+            card.classList.remove("active");
+        });
+
+        showProductDetails(product);
+    }
+
+    // Show product location and navigation button
+    function showProductDetails(product) {
+        result.innerHTML = `
+            <div class="result-card">
+
+                <div class="result-top">
+                    <div class="result-icon">
+                        ${escapeHTML(product.icon || "🛒")}
                     </div>
-                `;
-            } else {
-                selectedProduct = null;
 
-                result.innerHTML = `
-    <div class="result">
-        <h3>Product Not Found</h3>
-        <p>Sorry, this product is not currently listed.</p>
-        <a href="{{ url_for('product_request') }}">
-            Request This Product
-        </a>
-    </div>
-`;
-            }
+                    <div>
+                        <h3>${escapeHTML(product.name)}</h3>
+                        <p>
+                            ${escapeHTML(product.brand || "Generic")}
+                            · ${escapeHTML(product.category)}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="location-detail">
+                    <span>Supermarket aisle</span>
+                    <strong>${escapeHTML(product.aisle)}</strong>
+                </div>
+
+                <div class="location-detail">
+                    <span>Shelf / Section</span>
+                    <strong>${escapeHTML(product.section)}</strong>
+                </div>
+
+                <button
+                    class="route-button"
+                    type="button"
+                    onclick="findRoute()"
+                >
+                    Find Route to Product →
+                </button>
+
+            </div>
+        `;
+
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+    }
+
+    // Search by product name or brand
+    function searchProduct() {
+        const input = productInput.value.trim().toLowerCase();
+
+        if (!input) {
+            result.innerHTML = `
+                <div class="not-found">
+                    <div class="not-found-icon">🔎</div>
+                    <h3>What are you looking for?</h3>
+                    <p>Enter a product name or brand to search.</p>
+                </div>
+            `;
+
+            selectedProduct = null;
+            return;
         }
 
-        function findRoute() {
-            if (selectedProduct) {
-                const navigationURL = "{{ url_for('navigation') }}";
+        // Exact product-name match
+        const exactProduct = products.find(
+            product => product.name.toLowerCase() === input
+        );
 
-                window.location.href =
-                    navigationURL + "?product=" +
-                    encodeURIComponent(selectedProduct.name);
-            }
+        if (exactProduct) {
+            selectedProduct = exactProduct;
+            showProductDetails(exactProduct);
+            return;
         }
-    </script>
+
+        // Search partial product names and brand names
+        const matchingProducts = products.filter(product => {
+            const name = product.name.toLowerCase();
+            const brand = (product.brand || "").toLowerCase();
+
+            return name.includes(input) || brand.includes(input);
+        });
+
+        selectedProduct = null;
+
+        document.querySelectorAll(".category-card").forEach(card => {
+            card.classList.remove("active");
+        });
+
+        document.getElementById("listingTitle").textContent =
+            "Search Results";
+
+        document.getElementById("productCount").textContent =
+            `${matchingProducts.length} products found`;
+
+        displayProducts(matchingProducts);
+
+        if (matchingProducts.length === 0) {
+            result.innerHTML = `
+                <div class="not-found">
+                    <div class="not-found-icon">🔍</div>
+                    <h3>Product Not Found</h3>
+                    <p>
+                        Sorry, no matching product or brand was found.
+                    </p>
+
+                    <a
+                        class="request-link"
+                        href="{{ url_for('product_request') }}"
+                    >
+                        Request This Product →
+                    </a>
+                </div>
+            `;
+        } else {
+            result.innerHTML = "";
+        }
+    }
+
+    // Open BFS supermarket navigation for the selected product
+    function findRoute() {
+        if (!selectedProduct) return;
+
+        const navigationURL = "{{ url_for('navigation') }}";
+
+        window.location.href =
+            navigationURL + "?product=" +
+            encodeURIComponent(selectedProduct.name);
+    }
+
+    // Initialise the catalogue
+    loadCategories();
+
+    document.getElementById("listingTitle").textContent =
+        "Browse Products";
+
+    document.getElementById("productCount").textContent =
+        `${products.length} products available`;
+
+    // Display all products when the page first opens
+    displayProducts(products);
+</script>
 
 </body>
 </html>

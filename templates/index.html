@@ -12,7 +12,7 @@
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
+<body class="home-page">
 
     <!-- Navigation Bar -->
     <header class="navbar">
@@ -20,13 +20,15 @@
         <div class="logo">SmartQ</div>
 
         <nav class="nav-links">
-            <a href="/">Home</a>
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <a href="{{ url_for('login') }}">Login</a>
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        </nav>
-
+    <a href="/">Home</a>
+    <a href="#features">Features</a>
+    <a href="#about">About</a>
+    <a href="{{ url_for('login') }}">Customer Login</a>
+    <a href="{{ url_for('login') }}" class="staff-login-btn">
+    Staff Login
+    </a>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      </nav>
     </header>
 
 
@@ -59,7 +61,9 @@
         </div>
 
         <div class="hero-icon">
-            🛒
+            <img src="{{ url_for('static', filename='images/smartq-hero.png') }}"
+            alt="SmartQ modern supermarket experience"
+            class="hero-image">
         </div>
 
     </section>

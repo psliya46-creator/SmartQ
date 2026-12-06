@@ -1,5 +1,9 @@
 
 from datetime import datetime
+import time
+
+
+AVERAGE_BILLING_TIME = 240
 
 
 def format_timestamp(timestamp):
@@ -9,9 +13,9 @@ def format_timestamp(timestamp):
     )
 
 
-def priority_scheduling(customers):
+def priority_scheduling(customers, current_time):
     """
-    Non-Preemptive Priority Scheduling.
+    Non-Preemptive Priority Scheduling for one checkout counter.
 
     Higher calculated_priority means higher priority.
     """
@@ -19,43 +23,47 @@ def priority_scheduling(customers):
     if not customers:
         return []
 
-    sorted_customers = sorted(
-        customers,
-        key=lambda customer: (
-            -customer["calculated_priority"],
-            customer["ready_at"],
-            customer["token_id"]
-        )
-    )
-
-    current_time = 0
+    pending = customers.copy()
     results = []
+    forecast_start_time = current_time
 
-    for customer in sorted_customers:
+    while pending:
 
-        start_time = max(
-            current_time,
-            customer["ready_at"]
+        # Select customers who are ready at the current time.
+        available = [
+            customer for customer in pending
+            if customer["ready_at"] <= current_time
+        ]
+
+        # If nobody is ready, advance to the next arrival.
+        if not available:
+            current_time = min(
+                customer["ready_at"] for customer in pending
+            )
+            continue
+
+        # Select the highest-priority available customer.
+        selected = min(
+            available,
+            key=lambda customer: (
+                -customer["calculated_priority"],
+                customer["ready_at"],
+                customer["token_id"]
+            )
         )
 
-        completion_time = (
-            start_time + customer["burst_time"]
-        )
+        start_time = current_time
+        completion_time = start_time + selected["burst_time"]
 
-        waiting_time = (
-            start_time - customer["ready_at"]
-        )
-
-        turnaround_time = (
-            completion_time - customer["ready_at"]
-        )
-
+        waiting_time = start_time - forecast_start_time
+        turnaround_time = completion_time - selected["ready_at"]
         results.append({
-            "token_id": customer["token_id"],
+            "token_id": selected["token_id"],
+            "counter": selected["counter"],
             "priority_score": round(
-                customer["calculated_priority"], 2
+                selected["calculated_priority"], 2
             ),
-            "ready_at": customer["ready_at"],
+            "ready_at": selected["ready_at"],
             "start_time": start_time,
             "completion_time": completion_time,
             "start_time_readable": format_timestamp(start_time),
@@ -67,14 +75,14 @@ def priority_scheduling(customers):
         })
 
         current_time = completion_time
+        pending.remove(selected)
 
     return results
 
 
 def schedule_from_smartq(token_rows, smartq_metrics):
     """
-    Connects SmartQ C-engine priority results
-    to the Python CPU scheduling demonstration.
+    Generates independent priority schedules for Counter 1 and Counter 2.
     """
 
     metrics_by_id = {
@@ -82,11 +90,12 @@ def schedule_from_smartq(token_rows, smartq_metrics):
         for item in smartq_metrics
     }
 
-    customers = []
+    customers_by_counter = {
+        1: [],
+        2: []
+    }
 
     for token in token_rows:
-
-        token_id = token["token_id"]
 
         if (
             token["status"] != "WAITING"
@@ -94,81 +103,110 @@ def schedule_from_smartq(token_rows, smartq_metrics):
         ):
             continue
 
-        metric = metrics_by_id.get(token_id)
+        counter = token["counter"]
+
+        if counter not in customers_by_counter:
+            continue
+
+        metric = metrics_by_id.get(token["token_id"])
 
         if not metric:
             continue
 
-        customers.append({
-            "token_id": token_id,
+        customers_by_counter[counter].append({
+            "token_id": token["token_id"],
+            "counter": counter,
             "ready_at": token["ready_at"],
-            "burst_time": 240,
+            "burst_time": AVERAGE_BILLING_TIME,
             "calculated_priority": metric["calculated_priority"]
         })
 
-    return priority_scheduling(customers)
+    current_time = int(time.time())
+    complete_schedule = []
+
+    for counter in (1, 2):
+
+        counter_schedule = priority_scheduling(
+            customers_by_counter[counter],
+            current_time
+        )
+
+        complete_schedule.extend(counter_schedule)
+
+    # Display Counter 1 first, then Counter 2.
+    complete_schedule.sort(
+        key=lambda item: (
+            item["counter"],
+            item["start_time"]
+        )
+    )
+
+    return complete_schedule
 
 
 if __name__ == "__main__":
 
+    current_time = int(time.time())
+
     customers = [
         {
             "token_id": 101,
-            "ready_at": 100,
-            "burst_time": 5,
+            "counter": 1,
+            "ready_at": current_time - 300,
+            "burst_time": 240,
             "calculated_priority": 800
         },
         {
             "token_id": 102,
-            "ready_at": 101,
-            "burst_time": 3,
+            "counter": 1,
+            "ready_at": current_time - 200,
+            "burst_time": 240,
             "calculated_priority": 1000
         },
         {
             "token_id": 103,
-            "ready_at": 102,
-            "burst_time": 4,
+            "counter": 2,
+            "ready_at": current_time - 100,
+            "burst_time": 240,
             "calculated_priority": 600
         }
     ]
 
-    schedule = priority_scheduling(customers)
-
-    print("\nSMARTQ CPU PRIORITY SCHEDULING")
+    print("\nSMARTQ TWO-COUNTER PRIORITY SCHEDULING")
     print("=" * 75)
 
-    for index, item in enumerate(schedule, start=1):
+    for counter in (1, 2):
 
-        print(f"\nScheduling Order: {index}")
-        print(f"Token ID: T{item['token_id']:03d}")
-        print(f"Priority Score: {item['priority_score']}")
-        print(f"Start Time: {item['start_time_readable']}")
-        print(
-            f"Completion Time: "
-            f"{item['completion_time_readable']}"
-        )
-        print(f"Waiting Time: {item['waiting_time']} seconds")
-        print(
-            f"Turnaround Time: "
-            f"{item['turnaround_time']} seconds"
+        counter_customers = [
+            customer for customer in customers
+            if customer["counter"] == counter
+        ]
+
+        schedule = priority_scheduling(
+            counter_customers,
+            current_time
         )
 
-    if schedule:
+        print(f"\nCOUNTER {counter}")
+        print("-" * 75)
 
-        average_waiting = sum(
-            item["waiting_time"] for item in schedule
-        ) / len(schedule)
+        for index, item in enumerate(schedule, start=1):
 
-        average_turnaround = sum(
-            item["turnaround_time"] for item in schedule
-        ) / len(schedule)
+            print(f"\nOrder: {index}")
+            print(f"Token: T{item['token_id']:03d}")
+            print(f"Priority Score: {item['priority_score']}")
+            print(f"Start: {item['start_time_readable']}")
+            print(f"Completion: {item['completion_time_readable']}")
+            print(f"Waiting Time: {item['waiting_time']} seconds")
+            print(f"Turnaround Time: {item['turnaround_time']} seconds")
 
-        print("\n" + "=" * 75)
-        print("SCHEDULING SUMMARY")
-        print("=" * 75)
-        print(f"Total Customers: {len(schedule)}")
-        print(f"Average Waiting Time: {average_waiting:.2f} seconds")
-        print(
-            f"Average Turnaround Time: "
-            f"{average_turnaround:.2f} seconds"
-        )
+        if schedule:
+
+            average_waiting = sum(
+                item["waiting_time"] for item in schedule
+            ) / len(schedule)
+
+            print(
+                f"\nCounter {counter} Average Waiting Time: "
+                f"{average_waiting:.2f} seconds"
+            )

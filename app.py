@@ -1,5 +1,6 @@
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session,jsonify
+import os
 from database import get_db_connection, create_tables
 from smartq_engine import calculate_queue_metrics
 from linked_queue import LinkedQueue
@@ -7,15 +8,21 @@ import time
 from werkzeug.security import generate_password_hash, check_password_hash
 from scheduling.cpu_scheduling import schedule_from_smartq
 from member3_modules.counter_manager import fcfs, sjf, round_robin
-from navigation.products import search_product
+from navigation.products import (
+    search_product,
+    products as product_catalogue
+)
 from navigation.bfs import bfs
-
+from navigation.map import supermarket_map
+import navigation.map as map_module
 
 app = Flask(__name__)
-app.secret_key = "smartq-development-key"
-
+app.secret_key = os.environ["SMARTQ_SECRET_KEY"]
 
 create_tables()
+print("MAP FILE:", map_module.__file__)
+print("MAP COUNT:", len(supermarket_map))
+print("MAP NODES:", list(supermarket_map.keys()))
 
 # Initialize Member 2's linked-list queue
 linked_queue = LinkedQueue()
@@ -361,11 +368,23 @@ def products():
         flash("Please log in first.")
         return redirect(url_for('login'))
 
-    return render_template('products.html')
+    return render_template(
+    'products.html',
+    product_catalogue=list(product_catalogue.values())
+)
 
+@app.route('/navigation/checkpoints')
+def navigation_checkpoints():
+    if 'user_id' not in session:
+        flash("Please log in first.")
+        return redirect(url_for('login'))
 
+    print("TOTAL CHECKPOINTS:", len(supermarket_map))
 
-
+    return render_template(
+        'checkpoint_qr.html',
+        checkpoint_ids=list(supermarket_map.keys())
+    )
 @app.route('/navigation')
 def navigation():
     if 'user_id' not in session:
@@ -382,31 +401,52 @@ def navigation():
     if product:
         aisle_number = product['aisle']
         section = product['section']
+        shelf_destination = product['destination']
+
+        try:
+            # Calculate the complete BFS route to the exact shelf
+            route = bfs('entrance', shelf_destination)
+
+        except ValueError:
+            flash("No walking route found for this product.")
+            return redirect(url_for('products'))
 
         destination = {
             "aisle": f"Aisle {aisle_number}",
-            "shelf": f"Section {section}"
+            "shelf": f"Section {section}",
+            "shelf_name": shelf_destination,
+            "product": product['name']
         }
 
-        route = bfs('entrance', f'aisle{aisle_number}')
+        # Convert BFS nodes into readable directions
+        route_labels = []
 
-        route_text = " → ".join(
-            ["Entrance"] +
-            [
-                f"Aisle {node.replace('aisle', '')}"
-                for node in route
-                if node.startswith('aisle')
-            ] +
-            [f"Section {section}", product['name']]
-        )
+        for node in route:
+            if node == "entrance":
+                route_labels.append("Entrance")
+
+            elif node.startswith("aisle"):
+                route_labels.append(
+                    f"Aisle {node.replace('aisle', '')}"
+                )
+
+            elif node.endswith("_shelf"):
+                route_labels.append(
+                    f"Section {section} - {product['name']} Shelf"
+                )
+
+        route_text = " → ".join(route_labels)
 
     return render_template(
         'navigation.html',
         selected_product=selected_product,
+        product=product,
         destination=destination,
         route_text=route_text,
-        bfs_route=route
+        bfs_route=route,
+        start_location="entrance"
     )
+
 @app.route('/checkout')
 def checkout():
     if 'user_id' not in session:
@@ -451,13 +491,13 @@ def checkout():
         recommended_counter=recommended_counter
     )
 
+
 @app.route('/api/navigation')
 def api_navigation():
     if 'user_id' not in session:
         return jsonify({"error": "Please log in first"}), 401
 
     selected_product = request.args.get('product', '').strip()
-
     product = search_product(selected_product)
 
     if not product:
@@ -465,11 +505,30 @@ def api_navigation():
 
     aisle_number = product['aisle']
     section = product['section']
+    shelf_destination = product['destination']
 
     try:
-        route = bfs('entrance', f'aisle{aisle_number}')
+        # Calculate the complete BFS route to the exact shelf
+        route = bfs('entrance', shelf_destination)
+
     except ValueError:
         return jsonify({"error": "Route not found"}), 400
+
+    route_labels = []
+
+    for node in route:
+        if node == "entrance":
+            route_labels.append("Entrance")
+
+        elif node.startswith("aisle"):
+            route_labels.append(
+                f"Aisle {node.replace('aisle', '')}"
+            )
+
+        elif node.endswith("_shelf"):
+            route_labels.append(
+                f"{section} - {product['name']} Shelf"
+            )
 
     return jsonify({
         "product": product['name'],
@@ -477,9 +536,69 @@ def api_navigation():
         "aisle": f"Aisle {aisle_number}",
         "section": section,
         "source": "Entrance",
-        "destination": f"aisle{aisle_number}",
-        "route": route
+        "destination": shelf_destination,
+        "route": route,
+        "route_labels": route_labels,
+        "route_text": " → ".join(route_labels)
     })
+
+@app.route('/api/qr_checkpoint', methods=['POST'])
+def api_qr_checkpoint():
+    if 'user_id' not in session:
+        return jsonify({"error": "Please log in first"}), 401
+
+    data = request.get_json(silent=True) or {}
+
+    checkpoint = str(data.get('checkpoint', '')).strip()
+    selected_product = str(data.get('product', '')).strip()
+
+    # Validate the scanned checkpoint
+    if checkpoint not in supermarket_map:
+        return jsonify({"error": "Invalid QR checkpoint"}), 400
+
+    # Find the selected product
+    product = search_product(selected_product)
+
+    if not product:
+        return jsonify({"error": "Product not found"}), 404
+
+    destination = product['destination']
+
+    try:
+        # Recalculate BFS from scanned position
+        route = bfs(checkpoint, destination)
+    except ValueError:
+        return jsonify({"error": "No route found from this checkpoint"}), 400
+
+    route_labels = []
+
+    for node in route:
+        if node == "entrance":
+            route_labels.append("Entrance")
+        elif node == "checkout":
+            route_labels.append("Checkout")
+        elif node.startswith("aisle"):
+            route_labels.append("Aisle " + node.replace("aisle", ""))
+        elif node.endswith("_shelf"):
+            route_labels.append(
+                f"{product['section']} - {product['name']} Shelf"
+            )
+
+    return jsonify({
+        "success": True,
+        "current_position": checkpoint,
+        "current_position_label": (
+            "Aisle " + checkpoint.replace("aisle", "")
+            if checkpoint.startswith("aisle")
+            else checkpoint.replace("_", " ").title()
+        ),
+        "product": product['name'],
+        "destination": destination,
+        "route": route,
+        "route_labels": route_labels,
+        "route_text": " → ".join(route_labels)
+    })
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -523,20 +642,27 @@ def login():
         password = request.form.get('password', '')
 
         conn = get_db_connection()
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
-        conn.close()
+
+        try:
+            user = conn.execute(
+                "SELECT * FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
+        finally:
+            conn.close()
 
         if user and check_password_hash(user['password_hash'], password):
             session['user_id'] = user['user_id']
             flash("Login successful!")
-            return redirect(url_for('dashboard'))
+
+            if user['role'] == 'staff':
+                return redirect(url_for('staff_dashboard'))
+            else:
+                return redirect(url_for('dashboard'))
 
         flash("Invalid email or password.")
 
     return render_template('login.html')
-
 @app.route('/logout')
 def logout():
     session.clear()
@@ -705,7 +831,6 @@ def ready():
     finally:
         conn.close()
 
-    return redirect(url_for('dashboard'))
 @app.route('/cancel_queue', methods=['POST'])
 def cancel_queue():
 
@@ -774,6 +899,7 @@ def staff_dashboard():
                 tokens.token_id ASC
         """).fetchall()
 
+        
         counter2_tokens = conn.execute("""
             SELECT tokens.token_id, tokens.readiness,
                    tokens.status, tokens.counter, users.name
@@ -814,10 +940,27 @@ def staff_dashboard():
         counter1_tokens = prepare_tokens(counter1_tokens)
         counter2_tokens = prepare_tokens(counter2_tokens)
 
+        # Fetch customer product requests
+        product_requests = conn.execute("""
+            SELECT
+                pr.request_id,
+                pr.product_name,
+                pr.description,
+                pr.status,
+                pr.created_at,
+                u.name AS customer_name
+            FROM product_requests pr
+            JOIN users u ON pr.user_id = u.user_id
+            ORDER BY
+                CASE WHEN pr.status = 'PENDING' THEN 0 ELSE 1 END,
+                pr.created_at DESC
+        """).fetchall()
+
         return render_template(
             'staff.html',
             counter1_tokens=counter1_tokens,
-            counter2_tokens=counter2_tokens
+            counter2_tokens=counter2_tokens,
+            product_requests=product_requests
         )
 
     except Exception:
@@ -827,6 +970,7 @@ def staff_dashboard():
 
     finally:
         conn.close()
+
 
 
 
@@ -1181,7 +1325,7 @@ def update_product_request(request_id):
             conn.commit()
             flash("Product request updated successfully!")
 
-        return redirect(url_for('staff_product_requests'))
+        return redirect(url_for('staff_dashboard'))
 
     finally:
         conn.close()
@@ -1270,10 +1414,10 @@ def member3_scheduling():
     finally:
         conn.close()
 
+
 @app.route('/cpu_scheduling')
 def cpu_scheduling_dashboard():
 
-    # Staff authentication
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
@@ -1286,33 +1430,45 @@ def cpu_scheduling_dashboard():
         ).fetchone()
 
         if not user or user['role'] != 'staff':
-            flash("Staff access only!")
-            return redirect(url_for('dashboard'))
+            return jsonify({"error": "Staff access only"}), 403
 
-        # Read token records from SQLite
         token_rows = conn.execute("""
-            SELECT token_id, status, readiness, ready_at
+            SELECT token_id, status, readiness, ready_at, counter
             FROM tokens
             ORDER BY token_id
         """).fetchall()
 
-        # Get actual priority scores from the C engine
         metrics = get_queue_metrics(conn)
 
-        # Run the Python OS scheduling demonstration
         schedule = schedule_from_smartq(
             token_rows,
             list(metrics.values())
         )
 
-        # Calculate average waiting time
-        average_waiting_time = 0
+        counter_averages = {}
 
-        if schedule:
-            average_waiting_time = sum(
-                item["waiting_time"]
-                for item in schedule
-            ) / len(schedule)
+        for counter in (1, 2):
+
+            counter_customers = [
+                item for item in schedule
+                if item["counter"] == counter
+            ]
+
+            average_waiting = (
+                sum(item["waiting_time"] for item in counter_customers)
+                / len(counter_customers)
+                if counter_customers else 0
+            )
+
+            counter_averages[str(counter)] = round(
+                average_waiting, 2
+            )
+
+        average_waiting_time = (
+            sum(item["waiting_time"] for item in schedule)
+            / len(schedule)
+            if schedule else 0
+        )
 
         return jsonify({
             "algorithm": "Non-Preemptive Priority Scheduling",
@@ -1320,12 +1476,19 @@ def cpu_scheduling_dashboard():
             "total_customers": len(schedule),
             "average_waiting_time_seconds": round(
                 average_waiting_time, 2
-            )
+            ),
+            "counter_average_waiting_times": counter_averages
         })
+
+    except Exception:
+        app.logger.exception("CPU scheduling error")
+        return jsonify({
+            "error": "Unable to calculate CPU scheduling"
+        }), 500
 
     finally:
         conn.close()
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)

@@ -3,7 +3,7 @@
 __pycache__/
 *.py[cod]
 
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
 
@@ -11,26 +11,28 @@ venv/
 .env
 .env.*
 
-# Database files
+# Databases
 *.db
 *.sqlite3
 
-# VS Code
-.vscode/
+# Compiled libraries and executables
+*.dll
+*.so
+*.exe
 
-# Operating system
+# VS Code and operating system
+.vscode/
 .DS_Store
 Thumbs.db
 
 # Backup files
-
 *_backup.py
+*_before_*.py
 *.bak
 *.backup
 *.backup.*
-app_before_*.py
-templates/staff_backup.html
 app_backup.py
+templates/staff_backup.html
 *_before_*.html
 README_before_*.md
 .gitignore.backup
@@ -39,6 +41,40 @@ README_before_*.md
 Integration_work.zip
 member4_integration_staging/
 
-# Compiled test executables
-queue_engine/*.exe
-c_engine_lib/*.exe
+# Image research and review scripts
+apply_image_integration.py
+apply_product_images.py
+check_image_integration.py
+diagnose_product_images.py
+download_openverse_bulk.py
+download_product_images.py
+download_salt_pepper.py
+generate_approval_gallery.py
+generate_image_review.py
+prepare_image_selection.py
+preview_image_integration.py
+review_remaining_images.py
+search_milk_candidates.py
+test_openverse.py
+verify_product_images.py
+navigation/review_remaining_images.py
+
+# Image research and review reports
+remaining_image_review.html
+smartq_approved_images.csv
+smartq_image_selection_preview.csv
+
+# Old CSS
+static/css/style_before_premium.css
+
+# Product image research files
+static/product_images/*.csv
+static/product_images/*.json
+static/product_images/*.html
+# Temporary image research folders
+static/product_images/openverse_candidates/
+static/product_images/review_milk/
+static/product_images/targeted_candidates/
+# Temporary image candidate and manual upload folders
+static/product_images/bulk_candidates/
+static/product_images/manual_uploads/

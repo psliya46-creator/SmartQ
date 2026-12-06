@@ -6,63 +6,377 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SmartQ - Checkout Counters</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --green: #176b45;
+            --green-dark: #104d34;
+            --mint: #e5f4eb;
+            --cream: #f7f8f2;
+            --text: #20352b;
+            --muted: #718078;
+            --border: #e3eae4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f0ff;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 10% 10%, #e2f3e8 0, transparent 32%),
+                radial-gradient(circle at 90% 90%, #e9f1df 0, transparent 30%),
+                var(--cream);
+            padding: 24px;
+        }
+
+        .navbar {
+            max-width: 1150px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 4px 30px;
+        }
+
+        .logo {
+            color: var(--green);
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            text-decoration: none;
+        }
+
+        .nav-tag {
+            color: var(--green);
+            background: white;
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 25px auto 60px;
+            animation: appear .65s ease both;
+        }
+
+        .heading {
             text-align: center;
-            padding: 30px;
+            margin-bottom: 38px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
         }
 
         h1 {
-            color: #5935a5;
+            font-size: clamp(29px, 5vw, 40px);
+            letter-spacing: -1.5px;
+            margin-bottom: 12px;
         }
 
-        .counter {
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .counter-card {
             background: white;
-            padding: 20px;
-            margin: 20px auto;
-            max-width: 400px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px #ddd;
+            border: 1px solid var(--border);
+            border-radius: 21px;
+            padding: 27px;
+            box-shadow: 0 12px 35px rgba(28,75,48,.06);
+            transition: transform .25s ease, box-shadow .25s ease;
         }
 
-        button {
-            background: #5935a5;
-            color: rgb(255, 255, 255);
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
+        .counter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 17px 40px rgba(28,75,48,.11);
+        }
+
+        .counter-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .counter-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: var(--mint);
+            color: var(--green);
+            font-size: 23px;
+        }
+
+        .counter-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .counter-card h2 {
+            font-size: 21px;
+            margin-bottom: 17px;
+            letter-spacing: -.5px;
+        }
+
+        .status-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .status-value {
+            display: inline-block;
+            color: var(--green);
+            background: var(--mint);
+            border-radius: 30px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 23px;
+        }
+
+        .waiting-box {
+            background: #f7faf7;
+            border: 1px solid #edf2ed;
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .waiting-number {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: -1px;
+        }
+
+        .waiting-caption {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .recommendation {
+            margin-top: 25px;
+            padding: 30px;
+            border-radius: 21px;
+            background: linear-gradient(130deg, #176b45, #104d34);
+            color: white;
+            box-shadow: 0 13px 32px rgba(23,107,69,.19);
+            animation: appear .8s ease both;
+        }
+
+        .recommendation-label {
+            color: #c4e8d1;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .recommendation h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+            letter-spacing: -.7px;
+        }
+
+        .recommendation p {
+            color: #dcefe2;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .recommendation-value {
+            display: inline-block;
+            margin-top: 19px;
+            padding: 11px 17px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.2);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 32px auto 0;
+            padding: 14px 23px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            color: var(--green);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
             cursor: pointer;
+            transition: .25s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .back-btn:hover {
+            background: var(--mint);
+            transform: translateY(-2px);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #98a39b;
+            font-size: 11px;
+            margin-top: 35px;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(17px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .counter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .counter-card {
+                padding: 23px;
+            }
+
+            .recommendation {
+                padding: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<h1>SmartQ Checkout Counters</h1>
-<div class="counter">
-    <h2>Counter 1</h2>
-    <h3>{{ counter1_status }}</h3>
-    <p>Customers waiting: {{ counter1_count }}</p>
-</div>
+<nav class="navbar">
+    <a class="logo" href="{{ url_for('dashboard') }}">SmartQ.</a>
+    <span class="nav-tag">SMART CHECKOUT SYSTEM</span>
+</nav>
 
-<div class="counter">
-    <h2>Counter 2</h2>
-    <h3>{{ counter2_status }}</h3>
-    <p>Customers waiting: {{ counter2_count }}</p>
-</div>
+<main class="container">
 
-<div class="counter">
-    <h2>Recommended Counter</h2>
-    <h3>{{ recommended_counter }}</h3>
-    <p>Recommended based on the shorter queue.</p>
-</div>
+    <header class="heading">
+        <p class="eyebrow">Intelligent Queue Management</p>
+        <h1>Checkout Counters</h1>
+        <p class="subtitle">
+            Compare checkout counters and find the recommended queue.
+        </p>
+    </header>
 
+    <section class="counter-grid">
 
-    <button onclick="window.location.href='/dashboard'">
-        Back to Dashboard
-    </button>
+        <article class="counter-card">
+            <div class="counter-top">
+                <div class="counter-icon">🛒</div>
+                <span class="counter-label">Checkout station</span>
+            </div>
+
+            <h2>Counter 1</h2>
+
+            <p class="status-label">Current Status</p>
+            <span class="status-value">{{ counter1_status }}</span>
+
+            <div class="waiting-box">
+                <div class="waiting-number">{{ counter1_count }}</div>
+                <p class="waiting-caption">Customers waiting</p>
+            </div>
+        </article>
+
+        <article class="counter-card">
+            <div class="counter-top">
+                <div class="counter-icon">🛍️</div>
+                <span class="counter-label">Checkout station</span>
+            </div>
+
+            <h2>Counter 2</h2>
+
+            <p class="status-label">Current Status</p>
+            <span class="status-value">{{ counter2_status }}</span>
+
+            <div class="waiting-box">
+                <div class="waiting-number">{{ counter2_count }}</div>
+                <p class="waiting-caption">Customers waiting</p>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="recommendation">
+
+        <p class="recommendation-label">✦ SmartQ Recommendation</p>
+
+        <h2>Recommended Counter</h2>
+
+        <p>
+            SmartQ analyses the checkout queues to help identify
+            a suitable counter for a smoother shopping experience.
+        </p>
+
+        <span class="recommendation-value">
+            {{ recommended_counter }}
+        </span>
+
+    </section>
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+    <p class="footer-note">
+        SmartQ · Smarter Shopping, Shorter Queues
+    </p>
+
+</main>
 
 </body>
 </html>
