@@ -832,6 +832,8 @@ def ready():
     finally:
         conn.close()
 
+    return redirect(url_for('dashboard'))
+
 @app.route('/cancel_queue', methods=['POST'])
 def cancel_queue():
 
