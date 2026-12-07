@@ -1503,6 +1503,73 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+
+
+// --------------------------------------------------
+// UPDATE LIVE NAVIGATION INFORMATION AFTER QR SCAN
+// --------------------------------------------------
+
+function updateLiveNavigationInformation(data) {
+
+    if (!apiContainer) return;
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Live Navigation Information";
+
+    apiContainer.replaceChildren(heading);
+
+    const validDistance =
+        remainingRouteDistance !== undefined &&
+        remainingRouteDistance !== null &&
+        Number.isFinite(Number(remainingRouteDistance));
+
+    const details = [
+        ["Product", data.product],
+        [
+            "Current Position",
+            data.current_position_label ||
+            getNodeLabel(data.current_position)
+        ],
+        ["Destination", getNodeLabel(data.destination)],
+        ["Algorithm", data.algorithm || "Dijkstra"],
+        [
+            "Estimated Remaining Distance",
+            validDistance
+                ? Number(remainingRouteDistance).toFixed(1) + " metres"
+                : "Not available"
+        ],
+        [
+            "Remaining Route",
+            data.route_text ||
+            (
+                Array.isArray(data.route)
+                    ? data.route.map(getNodeLabel).join(" → ")
+                    : "Route unavailable"
+            )
+        ]
+    ];
+
+    details.forEach(([label, value]) => {
+
+        const paragraph = document.createElement("p");
+
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+
+        paragraph.appendChild(strong);
+
+        paragraph.appendChild(
+            document.createTextNode(
+                value !== undefined && value !== null
+                    ? String(value)
+                    : "Not available"
+            )
+        );
+
+        apiContainer.appendChild(paragraph);
+    });
+}
+
     // --------------------------------------------------
     // CREATE SVG ROUTE PATH
     // --------------------------------------------------
@@ -1799,6 +1866,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             updateCustomerPosition();
+
         });
     });
 
@@ -1944,7 +2012,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                         "Updated successfully"
                                     );
                             }
-
+                            updateLiveNavigationInformation(data);
                             updateCustomerPosition();
 
                         } catch (error) {
