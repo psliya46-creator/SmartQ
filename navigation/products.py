@@ -6,6 +6,8 @@
 
 import re
 from urllib.parse import quote
+from pathlib import Path
+
 
 # Each entry: (product name, brand)
 
@@ -174,6 +176,42 @@ category_locations = {
 
 
 # ==========================================================
+# SHELF OPTIONS
+# ==========================================================
+
+shelf_options = {
+    "Dairy": [
+        "milk_shelf", "curd_shelf", "cheese_shelf",
+        "butter_shelf", "paneer_shelf"
+    ],
+    "Bakery": [
+        "bread_shelf", "cake_shelf", "bun_shelf"
+    ],
+    "Snacks": [
+        "biscuits_shelf", "chips_shelf",
+        "chocolate_shelf", "snacks_shelf"
+    ],
+    "Beverages": [
+        "beverages_shelf", "tea_coffee_shelf"
+    ],
+    "Cooking Essentials": [
+        "oils_shelf", "spices_shelf",
+        "cooking_essentials_shelf"
+    ],
+    "Personal Care": [
+        "shampoo_shelf", "skincare_shelf",
+        "oral_care_shelf"
+    ],
+    "Household": [
+        "household_shelf", "cleaning_shelf"
+    ],
+    "Frozen & Ready-to-eat": [
+        "frozen_shelf", "ready_to_eat_shelf"
+    ]
+}
+
+
+# ==========================================================
 # BUILD PRODUCT DATABASE
 # ==========================================================
 
@@ -185,42 +223,13 @@ for category, items in catalogue_data.items():
 
     for index, (name, brand) in enumerate(items):
 
-        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-
-        shelf_options = {
-            "Dairy": [
-                "milk_shelf", "curd_shelf", "cheese_shelf",
-                "butter_shelf", "paneer_shelf"
-            ],
-            "Bakery": [
-                "bread_shelf", "cake_shelf", "bun_shelf"
-            ],
-            "Snacks": [
-                "biscuits_shelf", "chips_shelf",
-                "chocolate_shelf", "snacks_shelf"
-            ],
-            "Beverages": [
-                "beverages_shelf", "tea_coffee_shelf"
-            ],
-            "Cooking Essentials": [
-                "oils_shelf", "spices_shelf",
-                "cooking_essentials_shelf"
-            ],
-            "Personal Care": [
-                "shampoo_shelf", "skincare_shelf",
-                "oral_care_shelf"
-            ],
-            "Household": [
-                "household_shelf", "cleaning_shelf"
-            ],
-            "Frozen & Ready-to-eat": [
-                "frozen_shelf", "ready_to_eat_shelf"
-            ]
-        }
+        slug = re.sub(
+            r"[^a-z0-9]+", "_", name.lower()
+        ).strip("_")
 
         destinations = shelf_options.get(category, [destination])
 
-        # Assign tea and coffee products to the Tea & Coffee shelf.
+        # Tea and coffee products go to the Tea & Coffee shelf.
         if category == "Beverages" and name in {
             "Green Tea",
             "Black Tea",
@@ -229,6 +238,16 @@ for category, items in catalogue_data.items():
             "Cold Coffee"
         }:
             product_destination = "tea_coffee_shelf"
+
+        # Frozen products go to the Frozen shelf.
+        elif category == "Frozen & Ready-to-eat" and slug.startswith("frozen_"):
+            product_destination = "frozen_shelf"
+
+        # Ready-to-eat products go to the Ready-to-eat shelf.
+        elif category == "Frozen & Ready-to-eat" and slug.startswith("ready_to_eat_"):
+            product_destination = "ready_to_eat_shelf"
+
+        # All other products retain their existing shelf assignment.
         else:
             product_destination = destinations[index % len(destinations)]
 
@@ -250,7 +269,6 @@ for category, items in catalogue_data.items():
             "image": image_url,
             "icon": icon
         }
-
 
 
 # ==========================================================
@@ -284,43 +302,48 @@ def search_product(product_name):
     return None
 
 
+# ==========================================================
+# SMARTQ LOCAL PRODUCT IMAGES
+# ==========================================================
 
-# SMARTQ LOCAL PRODUCT IMAGES START
-from pathlib import Path as _SmartQPath
-import re as _smartq_re
-
-_smartq_image_dir = (
-    _SmartQPath(__file__).resolve().parent.parent
+_image_dir = (
+    Path(__file__).resolve().parent.parent
     / "static" / "product_images"
 )
 
-_smartq_extensions = (".jpg", ".jpeg", ".png", ".webp")
+_image_extensions = (".jpg", ".jpeg", ".png", ".webp")
 
-for _smartq_product in products.values():
-    _smartq_name = _smartq_product.get("name", "")
-    _smartq_slug = _smartq_re.sub(
-        r"[^a-z0-9]+", "_", _smartq_name.lower()
+for product in products.values():
+
+    product_name = product.get("name", "")
+
+    product_slug = re.sub(
+        r"[^a-z0-9]+", "_", product_name.lower()
     ).strip("_")
 
-    # Keep the original image as a fallback.
-    _smartq_existing = _smartq_product.get("image", "")
+    # Keep the original image URL as fallback.
+    existing_image = product.get("image", "")
 
-    # Prefer a verified local product image.
-    _smartq_product["image"] = ""
+    # Prefer verified local product images.
+    product["image"] = ""
 
-    for _smartq_ext in _smartq_extensions:
-        _smartq_image = (
-            _smartq_image_dir / f"{_smartq_slug}{_smartq_ext}"
-        )
+    for extension in _image_extensions:
 
-        if _smartq_image.is_file():
-            _smartq_product["image"] = (
-                f"/static/product_images/{_smartq_slug}{_smartq_ext}"
+        local_image = _image_dir / f"{product_slug}{extension}"
+
+        if local_image.is_file():
+
+            product["image"] = (
+                f"/static/product_images/{product_slug}{extension}"
             )
+
             break
 
-    # Use the previous image only if no local image exists.
-    if not _smartq_product["image"] and _smartq_existing:
-        _smartq_product["image"] = _smartq_existing
+    # Use the original image URL if no local image exists.
+    if not product["image"] and existing_image:
+        product["image"] = existing_image
 
-# SMARTQ LOCAL PRODUCT IMAGES END
+
+# ==========================================================
+# END OF SMARTQ PRODUCT DATABASE
+# ==========================================================
