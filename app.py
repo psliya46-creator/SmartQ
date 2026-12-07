@@ -627,52 +627,51 @@ def api_qr_checkpoint():
             "error": "No route found from this checkpoint"
         }), 400
 
-    route_labels = []
-
-    for node in route:
+    def format_location_label(node):
         if node == "entrance":
-            route_labels.append("Entrance")
+            return "Entrance"
 
-        elif node == "checkout":
-            route_labels.append("Checkout")
+        if node == "checkout":
+            return "Checkout"
 
-        elif node.startswith("front_cross_"):
+        if node.startswith("front_cross_"):
             number = node.replace("front_cross_", "")
-            route_labels.append(f"Front Cross-Corridor {number}")
+            return f"Front Cross-Corridor {number}"
 
-        elif node.startswith("middle_cross_"):
+        if node.startswith("middle_cross_"):
             number = node.replace("middle_cross_", "")
-            route_labels.append(f"Middle Cross-Corridor {number}")
+            return f"Middle Cross-Corridor {number}"
 
-        elif node.startswith("rear_cross_"):
+        if node.startswith("rear_cross_"):
             number = node.replace("rear_cross_", "")
-            route_labels.append(f"Rear Cross-Corridor {number}")
+            return f"Rear Cross-Corridor {number}"
 
-        elif node.endswith("_front"):
+        if node.endswith("_front"):
             aisle = node.replace("aisle", "").replace("_front", "")
-            route_labels.append(f"Aisle {aisle} Front")
+            return f"Aisle {aisle} Front"
 
-        elif node.endswith("_rear"):
+        if node.endswith("_rear"):
             aisle = node.replace("aisle", "").replace("_rear", "")
-            route_labels.append(f"Aisle {aisle} Rear")
+            return f"Aisle {aisle} Rear"
 
-        elif node.startswith("aisle"):
+        if node.startswith("aisle"):
             aisle = node.replace("aisle", "")
-            route_labels.append(f"Aisle {aisle}")
+            return f"Aisle {aisle} Middle"
 
-        elif node.endswith("_shelf"):
-            route_labels.append(
-                f"{product['section']} - {product['name']} Shelf"
-            )
+        if node.endswith("_shelf"):
+            return f"{product['section']} - {product['name']} Shelf"
+
+        return node.replace("_", " ").title()
+
+    route_labels = [
+        format_location_label(node)
+        for node in route
+    ]
 
     return jsonify({
         "success": True,
         "current_position": checkpoint,
-        "current_position_label": (
-            "Aisle " + checkpoint.replace("aisle", "")
-            if checkpoint.startswith("aisle")
-            else checkpoint.replace("_", " ").title()
-        ),
+        "current_position_label": format_location_label(checkpoint),
         "product": product['name'],
         "destination": destination,
         "route": route,

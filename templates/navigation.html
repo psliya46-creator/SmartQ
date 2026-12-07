@@ -1770,6 +1770,7 @@ function updateLiveNavigationInformation(data) {
             : [];
 
         currentStep = 0;
+        currentNode = data.current_position;
 
         totalRouteDistance =
             data.route_distance !== undefined &&
@@ -1963,8 +1964,9 @@ function updateLiveNavigationInformation(data) {
                                 data.route_distance !== null &&
                                 Number.isFinite(Number(data.route_distance))
                             ) {
-                                remainingRouteDistance = Number(data.route_distance);
-                                routeStartRemainingDistance = remainingRouteDistance;
+                                totalRouteDistance = Number(data.route_distance);
+                                remainingRouteDistance = totalRouteDistance;
+                                routeStartRemainingDistance = totalRouteDistance;
                             } else {
                                 remainingRouteDistance = null;
                                 routeStartRemainingDistance = null;
