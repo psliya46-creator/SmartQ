@@ -1,9 +1,10 @@
-﻿
+
 # ==========================================================
 # SMARTQ REALISTIC SUPERMARKET WALKING MAP
 # 7 parallel aisles + 3 cross-corridors
-# Weighted graph for Dijkstra's shortest path algorithm
+# + 2 outside perimeter walking connections
 #
+# Weighted graph for Dijkstra's shortest path algorithm.
 # All distances are ESTIMATES, not actual measurements.
 # Existing product shelf destination names are preserved.
 # ==========================================================
@@ -34,7 +35,7 @@ def add_connection(location_a, location_b, distance):
 
 
 # ----------------------------------------------------------
-# 1. CREATE THE ENTRANCE AND CHECKOUT
+# 1. ENTRANCE AND CHECKOUT
 # ----------------------------------------------------------
 
 add_location("entrance")
@@ -42,12 +43,7 @@ add_location("checkout")
 
 
 # ----------------------------------------------------------
-# 2. CREATE THE SEVEN PARALLEL AISLES
-#
-# Each aisle has:
-# FRONT section
-# MIDDLE section (existing aisle1...aisle7 names)
-# REAR section
+# 2. SEVEN PARALLEL AISLES
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 8):
@@ -66,14 +62,7 @@ for aisle_number in range(1, 8):
 
 
 # ----------------------------------------------------------
-# 3. CREATE THREE CROSS-CORRIDORS
-#
-# Front corridor
-# Middle corridor
-# Rear corridor
-#
-# These allow shoppers to move between parallel aisles
-# without walking through shelf blocks.
+# 3. THREE CROSS-CORRIDORS
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 8):
@@ -86,7 +75,6 @@ for aisle_number in range(1, 8):
     add_location(middle_cross)
     add_location(rear_cross)
 
-    # Connect each corridor to its aisle
     add_connection(
         front_cross,
         f"aisle{aisle_number}_front",
@@ -131,25 +119,43 @@ for aisle_number in range(1, 7):
 
 
 # ----------------------------------------------------------
-# 4. CONNECT ENTRANCE AND CHECKOUT
+# 4. OUTSIDE PERIMETER WALKING CONNECTIONS
+#
+# These represent walking paths around the two outer ends
+# of the parallel aisle layout.
+#
+# Estimated distance: 8 metres per perimeter connection.
 # ----------------------------------------------------------
 
-# Entrance near the front of the supermarket
-add_connection("entrance", "front_cross_4", 5.0)
+# Left outside perimeter
+add_connection(
+    "rear_cross_1",
+    "front_cross_1",
+    8.0
+)
 
-# Checkout near the rear of the supermarket
+# Right outside perimeter
+add_connection(
+    "rear_cross_7",
+    "front_cross_7",
+    8.0
+)
+
+
+# ----------------------------------------------------------
+# 5. ENTRANCE AND CHECKOUT
+# ----------------------------------------------------------
+
+add_connection("entrance", "front_cross_4", 5.0)
 add_connection("checkout", "rear_cross_4", 5.0)
 
 
 # ----------------------------------------------------------
-# 5. PRESERVE ALL EXISTING PRODUCT DESTINATIONS
-#
-# Each shelf is connected to its aisle's middle section.
-# Existing product destination names remain unchanged.
+# 6. PRODUCT SHELF DESTINATIONS
 # ----------------------------------------------------------
 
-
 shelf_connections = {
+
     # Aisle 1 - Bakery
     "bread_shelf": ("aisle1_front", 3.0),
     "cake_shelf": ("aisle1_front", 4.0),
@@ -197,8 +203,9 @@ shelf_connections = {
 for shelf, (aisle, distance) in shelf_connections.items():
     add_connection(shelf, aisle, distance)
 
+
 # ----------------------------------------------------------
-# 6. DISTANCE LOOKUP
+# 7. DISTANCE LOOKUP
 # ----------------------------------------------------------
 
 def get_distance(location_a, location_b):
