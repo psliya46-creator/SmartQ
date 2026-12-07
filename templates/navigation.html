@@ -1125,23 +1125,61 @@
 
                     <!-- Shelf category labels -->
 
-                    <g class="shelf-label">
-                        <text x="100" y="260">Bakery</text>
-                        <text x="233" y="260">Snacks</text>
-                        <text x="366" y="260">Dairy</text>
-                        <text x="499" y="260">Produce</text>
-                        <text x="632" y="260">Grains</text>
-                        <text x="765" y="260">Essentials</text>
-                        <text x="898" y="260">Personal Care</text>
+                    <!-- All supermarket categories and product shelf labels -->
 
-                        <text x="100" y="390">Bread</text>
-                        <text x="233" y="390">Biscuits</text>
-                        <text x="366" y="390">Milk</text>
-                        <text x="499" y="390">Fruits</text>
-                        <text x="632" y="390">Rice</text>
-                        <text x="765" y="390">Beverages</text>
-                        <text x="898" y="390">Household</text>
-                    </g>
+<g class="shelf-label">
+
+    <!-- Aisle 1: Bakery -->
+    <text x="100" y="220">BAKERY</text>
+    <text x="100" y="260">Bread</text>
+    <text x="100" y="330">Cake</text>
+    <text x="100" y="400">Bun</text>
+
+    <!-- Aisle 2: Snacks -->
+    <text x="233" y="220">SNACKS</text>
+    <text x="233" y="255">Biscuits</text>
+    <text x="233" y="315">Chips</text>
+    <text x="233" y="375">Chocolate</text>
+    <text x="233" y="435">Snacks</text>
+
+    <!-- Aisle 3: Dairy -->
+    <text x="366" y="220">DAIRY</text>
+    <text x="366" y="245">Milk</text>
+    <text x="366" y="290">Curd</text>
+    <text x="366" y="335">Cheese</text>
+    <text x="366" y="380">Butter</text>
+    <text x="366" y="425">Paneer</text>
+
+    <!-- Aisle 4: Fruits and Vegetables -->
+    <text x="499" y="220">FRUITS &amp; VEG</text>
+    <text x="499" y="285">Fruits</text>
+    <text x="499" y="395">Vegetables</text>
+
+    <!-- Aisle 5: Rice, Grains and Pulses -->
+    <text x="632" y="220">GRAINS &amp; PULSES</text>
+    <text x="632" y="265">Rice</text>
+    <text x="632" y="335">Grains</text>
+    <text x="632" y="405">Pulses</text>
+
+    <!-- Aisle 6: Beverages and Cooking Essentials -->
+    <text x="765" y="220">BEVERAGES &amp; COOKING</text>
+    <text x="765" y="245">Beverages</text>
+    <text x="765" y="290">Tea &amp; Coffee</text>
+    <text x="765" y="335">Oils</text>
+    <text x="765" y="380">Spices</text>
+    <text x="765" y="425">Cooking Essentials</text>
+
+    <!-- Aisle 7: Personal Care, Household and Frozen -->
+    <text x="898" y="220">PERSONAL &amp; HOME</text>
+    <text x="898" y="245">Shampoo</text>
+    <text x="898" y="275">Skincare</text>
+    <text x="898" y="305">Oral Care</text>
+    <text x="898" y="335">Household</text>
+    <text x="898" y="365">Cleaning</text>
+    <text x="898" y="395">Frozen</text>
+    <text x="898" y="425">Ready-to-eat</text>
+
+</g>
 
                     <!-- Entrance and checkout -->
 
@@ -1349,48 +1387,48 @@ document.addEventListener("DOMContentLoaded", function () {
         aisle6_rear: [765, 470],
         aisle7_rear: [898, 470],
 
-        // Aisle 1: Bakery
-        bread_shelf: [65, 245],
-        cake_shelf: [65, 315],
-        bun_shelf: [65, 385],
+                // Aisle 1: Bakery
+        bread_shelf: [65, 260],
+        cake_shelf: [65, 330],
+        bun_shelf: [65, 400],
 
         // Aisle 2: Snacks
-        biscuits_shelf: [198, 245],
-        chips_shelf: [198, 295],
-        chocolate_shelf: [198, 355],
-        snacks_shelf: [198, 415],
+        biscuits_shelf: [198, 255],
+        chips_shelf: [198, 315],
+        chocolate_shelf: [198, 375],
+        snacks_shelf: [198, 435],
 
         // Aisle 3: Dairy
-        milk_shelf: [331, 235],
-        curd_shelf: [331, 285],
+        milk_shelf: [331, 245],
+        curd_shelf: [331, 290],
         cheese_shelf: [331, 335],
-        butter_shelf: [331, 385],
-        paneer_shelf: [331, 435],
+        butter_shelf: [331, 380],
+        paneer_shelf: [331, 425],
 
-        // Aisle 4: Produce
-        fruits_shelf: [464, 270],
-        vegetables_shelf: [464, 390],
+        // Aisle 4: Fruits and Vegetables
+        fruits_shelf: [464, 285],
+        vegetables_shelf: [464, 395],
 
-        // Aisle 5: Grains
+        // Aisle 5: Rice, Grains and Pulses
         rice_shelf: [597, 265],
         grains_shelf: [597, 335],
         pulses_shelf: [597, 405],
 
-        // Aisle 6: Beverages and cooking
-        beverages_shelf: [730, 235],
-        tea_coffee_shelf: [730, 285],
+        // Aisle 6: Beverages and Cooking Essentials
+        beverages_shelf: [730, 245],
+        tea_coffee_shelf: [730, 290],
         oils_shelf: [730, 335],
-        spices_shelf: [730, 385],
-        cooking_essentials_shelf: [730, 435],
+        spices_shelf: [730, 380],
+        cooking_essentials_shelf: [730, 425],
 
-        // Aisle 7: Personal care and household
-        shampoo_shelf: [863, 225],
+        // Aisle 7: Personal Care, Household and Frozen
+        shampoo_shelf: [863, 245],
         skincare_shelf: [863, 275],
-        oral_care_shelf: [863, 325],
-        household_shelf: [863, 375],
-        cleaning_shelf: [863, 425],
-        frozen_shelf: [863, 455],
-        ready_to_eat_shelf: [863, 465]
+        oral_care_shelf: [863, 305],
+        household_shelf: [863, 335],
+        cleaning_shelf: [863, 365],
+        frozen_shelf: [863, 395],
+        ready_to_eat_shelf: [863, 425]
     };
 
     // --------------------------------------------------
