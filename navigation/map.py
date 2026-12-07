@@ -131,14 +131,14 @@ for aisle_number in range(1, 7):
 add_connection(
     "rear_cross_1",
     "front_cross_1",
-    8.0
+    15.0
 )
 
 # Right outside perimeter
 add_connection(
     "rear_cross_7",
     "front_cross_7",
-    8.0
+    15.0
 )
 
 
