@@ -148,56 +148,54 @@ add_connection("checkout", "rear_cross_4", 5.0)
 # Existing product destination names remain unchanged.
 # ----------------------------------------------------------
 
-shelf_connections = {
 
+shelf_connections = {
     # Aisle 1 - Bakery
-    "bread_shelf": ("aisle1", 3.0),
-    "cake_shelf": ("aisle1", 4.0),
-    "bun_shelf": ("aisle1", 5.0),
+    "bread_shelf": ("aisle1_front", 3.0),
+    "cake_shelf": ("aisle1_front", 4.0),
+    "bun_shelf": ("aisle1_front", 5.0),
 
     # Aisle 2 - Snacks
-    "biscuits_shelf": ("aisle2", 3.0),
-    "chips_shelf": ("aisle2", 4.0),
-    "chocolate_shelf": ("aisle2", 5.0),
-    "snacks_shelf": ("aisle2", 6.0),
+    "biscuits_shelf": ("aisle2_front", 3.0),
+    "chips_shelf": ("aisle2_front", 4.0),
+    "chocolate_shelf": ("aisle2_front", 5.0),
+    "snacks_shelf": ("aisle2_front", 6.0),
 
     # Aisle 3 - Dairy
-    "milk_shelf": ("aisle3", 3.0),
-    "curd_shelf": ("aisle3", 4.0),
-    "cheese_shelf": ("aisle3", 5.0),
-    "butter_shelf": ("aisle3", 6.0),
-    "paneer_shelf": ("aisle3", 7.0),
+    "milk_shelf": ("aisle3_front", 3.0),
+    "curd_shelf": ("aisle3_front", 4.0),
+    "cheese_shelf": ("aisle3_front", 5.0),
+    "butter_shelf": ("aisle3_front", 6.0),
+    "paneer_shelf": ("aisle3_front", 7.0),
 
-    # Aisle 4 - Fruits and vegetables
-    "fruits_shelf": ("aisle4", 3.0),
-    "vegetables_shelf": ("aisle4", 4.0),
+    # Aisle 4 - Fruits and Vegetables
+    "fruits_shelf": ("aisle4_front", 3.0),
+    "vegetables_shelf": ("aisle4_front", 4.0),
 
-    # Aisle 5 - Rice, grains and pulses
-    "rice_shelf": ("aisle5", 3.0),
-    "grains_shelf": ("aisle5", 4.0),
-    "pulses_shelf": ("aisle5", 5.0),
+    # Aisle 5 - Rice, Grains and Pulses
+    "rice_shelf": ("aisle5_front", 3.0),
+    "grains_shelf": ("aisle5_front", 4.0),
+    "pulses_shelf": ("aisle5_front", 5.0),
 
-    # Aisle 6 - Beverages and cooking essentials
-    "beverages_shelf": ("aisle6", 3.0),
-    "tea_coffee_shelf": ("aisle6", 4.0),
-    "oils_shelf": ("aisle6", 5.0),
-    "spices_shelf": ("aisle6", 6.0),
-    "cooking_essentials_shelf": ("aisle6", 7.0),
+    # Aisle 6 - Beverages and Cooking Essentials
+    "beverages_shelf": ("aisle6_front", 3.0),
+    "tea_coffee_shelf": ("aisle6_front", 4.0),
+    "oils_shelf": ("aisle6_front", 5.0),
+    "spices_shelf": ("aisle6_front", 6.0),
+    "cooking_essentials_shelf": ("aisle6_front", 7.0),
 
-    # Aisle 7 - Personal care, household and frozen
-    "shampoo_shelf": ("aisle7", 3.0),
-    "skincare_shelf": ("aisle7", 4.0),
-    "oral_care_shelf": ("aisle7", 5.0),
-    "household_shelf": ("aisle7", 6.0),
-    "cleaning_shelf": ("aisle7", 7.0),
-    "frozen_shelf": ("aisle7", 8.0),
-    "ready_to_eat_shelf": ("aisle7", 9.0),
+    # Aisle 7 - Personal Care, Household and Frozen
+    "shampoo_shelf": ("aisle7_front", 3.0),
+    "skincare_shelf": ("aisle7_front", 4.0),
+    "oral_care_shelf": ("aisle7_front", 5.0),
+    "household_shelf": ("aisle7_front", 6.0),
+    "cleaning_shelf": ("aisle7_front", 7.0),
+    "frozen_shelf": ("aisle7_front", 8.0),
+    "ready_to_eat_shelf": ("aisle7_front", 9.0),
 }
-
 
 for shelf, (aisle, distance) in shelf_connections.items():
     add_connection(shelf, aisle, distance)
-
 
 # ----------------------------------------------------------
 # 6. DISTANCE LOOKUP
