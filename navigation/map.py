@@ -1,103 +1,220 @@
-
+﻿
 # ==========================================================
-# SMARTQ SUPERMARKET WALKING MAP
-# Expanded 12-category supermarket layout
-# BFS calculates the shortest route to each shelf.
+# SMARTQ REALISTIC SUPERMARKET WALKING MAP
+# 7 parallel aisles + 3 cross-corridors
+# Weighted graph for Dijkstra's shortest path algorithm
+#
+# All distances are ESTIMATES, not actual measurements.
+# Existing product shelf destination names are preserved.
 # ==========================================================
 
-supermarket_map = {
+supermarket_map = {}
+supermarket_distances = {}
 
-    # ENTRANCE
-    "entrance": ["aisle1"],
 
-    # MAIN AISLES
-    "aisle1": [
-        "entrance", "aisle2", "aisle4",
-        "bread_shelf", "cake_shelf", "bun_shelf"
-    ],
+def add_location(name):
+    """Add a location to the walking network."""
+    if name not in supermarket_map:
+        supermarket_map[name] = []
 
-    "aisle2": [
-        "aisle1", "aisle3", "aisle5",
-        "biscuits_shelf", "chips_shelf",
-        "chocolate_shelf", "snacks_shelf"
-    ],
 
-    "aisle3": [
-        "aisle2", "aisle7",
-        "milk_shelf", "curd_shelf",
-        "cheese_shelf", "butter_shelf",
-        "paneer_shelf"
-    ],
+def add_connection(location_a, location_b, distance):
+    """Create a bidirectional walking connection."""
+    add_location(location_a)
+    add_location(location_b)
 
-    "aisle4": [
-        "aisle1", "aisle5",
-        "fruits_shelf", "vegetables_shelf"
-    ],
+    if location_b not in supermarket_map[location_a]:
+        supermarket_map[location_a].append(location_b)
 
-    "aisle5": [
-        "aisle4", "aisle6", "aisle2",
-        "rice_shelf", "grains_shelf",
-        "pulses_shelf"
-    ],
+    if location_a not in supermarket_map[location_b]:
+        supermarket_map[location_b].append(location_a)
 
-    "aisle6": [
-        "aisle5", "aisle7",
-        "beverages_shelf", "tea_coffee_shelf",
-        "oils_shelf", "spices_shelf",
-        "cooking_essentials_shelf"
-    ],
+    key = tuple(sorted((location_a, location_b)))
+    supermarket_distances[key] = float(distance)
 
-    "aisle7": [
-        "aisle3", "aisle6", "checkout",
-        "shampoo_shelf", "skincare_shelf",
-        "oral_care_shelf", "household_shelf",
-        "cleaning_shelf", "frozen_shelf",
-        "ready_to_eat_shelf"
-    ],
 
-    # AISLE 1 - BAKERY
-    "bread_shelf": ["aisle1"],
-    "cake_shelf": ["aisle1"],
-    "bun_shelf": ["aisle1"],
+# ----------------------------------------------------------
+# 1. CREATE THE ENTRANCE AND CHECKOUT
+# ----------------------------------------------------------
 
-    # AISLE 2 - SNACKS
-    "biscuits_shelf": ["aisle2"],
-    "chips_shelf": ["aisle2"],
-    "chocolate_shelf": ["aisle2"],
-    "snacks_shelf": ["aisle2"],
+add_location("entrance")
+add_location("checkout")
 
-    # AISLE 3 - DAIRY
-    "milk_shelf": ["aisle3"],
-    "curd_shelf": ["aisle3"],
-    "cheese_shelf": ["aisle3"],
-    "butter_shelf": ["aisle3"],
-    "paneer_shelf": ["aisle3"],
 
-    # AISLE 4 - FRUITS AND VEGETABLES
-    "fruits_shelf": ["aisle4"],
-    "vegetables_shelf": ["aisle4"],
+# ----------------------------------------------------------
+# 2. CREATE THE SEVEN PARALLEL AISLES
+#
+# Each aisle has:
+# FRONT section
+# MIDDLE section (existing aisle1...aisle7 names)
+# REAR section
+# ----------------------------------------------------------
 
-    # AISLE 5 - RICE, GRAINS AND PULSES
-    "rice_shelf": ["aisle5"],
-    "grains_shelf": ["aisle5"],
-    "pulses_shelf": ["aisle5"],
+for aisle_number in range(1, 8):
 
-    # AISLE 6 - BEVERAGES AND COOKING ESSENTIALS
-    "beverages_shelf": ["aisle6"],
-    "tea_coffee_shelf": ["aisle6"],
-    "oils_shelf": ["aisle6"],
-    "spices_shelf": ["aisle6"],
-    "cooking_essentials_shelf": ["aisle6"],
+    aisle = f"aisle{aisle_number}"
+    front = f"{aisle}_front"
+    rear = f"{aisle}_rear"
 
-    # AISLE 7 - PERSONAL CARE, HOUSEHOLD AND FROZEN
-    "shampoo_shelf": ["aisle7"],
-    "skincare_shelf": ["aisle7"],
-    "oral_care_shelf": ["aisle7"],
-    "household_shelf": ["aisle7"],
-    "cleaning_shelf": ["aisle7"],
-    "frozen_shelf": ["aisle7"],
-    "ready_to_eat_shelf": ["aisle7"],
+    add_location(aisle)
+    add_location(front)
+    add_location(rear)
 
-    # CHECKOUT
-    "checkout": ["aisle7"]
+    # Walking along each aisle
+    add_connection(front, aisle, 8.0)
+    add_connection(aisle, rear, 8.0)
+
+
+# ----------------------------------------------------------
+# 3. CREATE THREE CROSS-CORRIDORS
+#
+# Front corridor
+# Middle corridor
+# Rear corridor
+#
+# These allow shoppers to move between parallel aisles
+# without walking through shelf blocks.
+# ----------------------------------------------------------
+
+for aisle_number in range(1, 8):
+
+    front_cross = f"front_cross_{aisle_number}"
+    middle_cross = f"middle_cross_{aisle_number}"
+    rear_cross = f"rear_cross_{aisle_number}"
+
+    add_location(front_cross)
+    add_location(middle_cross)
+    add_location(rear_cross)
+
+    # Connect each corridor to its aisle
+    add_connection(
+        front_cross,
+        f"aisle{aisle_number}_front",
+        2.0
+    )
+
+    add_connection(
+        middle_cross,
+        f"aisle{aisle_number}",
+        2.0
+    )
+
+    add_connection(
+        rear_cross,
+        f"aisle{aisle_number}_rear",
+        2.0
+    )
+
+
+# Connect neighbouring aisles through cross-corridors
+for aisle_number in range(1, 7):
+
+    next_aisle = aisle_number + 1
+
+    add_connection(
+        f"front_cross_{aisle_number}",
+        f"front_cross_{next_aisle}",
+        8.0
+    )
+
+    add_connection(
+        f"middle_cross_{aisle_number}",
+        f"middle_cross_{next_aisle}",
+        8.0
+    )
+
+    add_connection(
+        f"rear_cross_{aisle_number}",
+        f"rear_cross_{next_aisle}",
+        8.0
+    )
+
+
+# ----------------------------------------------------------
+# 4. CONNECT ENTRANCE AND CHECKOUT
+# ----------------------------------------------------------
+
+# Entrance near the front of the supermarket
+add_connection("entrance", "front_cross_4", 5.0)
+
+# Checkout near the rear of the supermarket
+add_connection("checkout", "rear_cross_4", 5.0)
+
+
+# ----------------------------------------------------------
+# 5. PRESERVE ALL EXISTING PRODUCT DESTINATIONS
+#
+# Each shelf is connected to its aisle's middle section.
+# Existing product destination names remain unchanged.
+# ----------------------------------------------------------
+
+shelf_connections = {
+
+    # Aisle 1 - Bakery
+    "bread_shelf": ("aisle1", 3.0),
+    "cake_shelf": ("aisle1", 4.0),
+    "bun_shelf": ("aisle1", 5.0),
+
+    # Aisle 2 - Snacks
+    "biscuits_shelf": ("aisle2", 3.0),
+    "chips_shelf": ("aisle2", 4.0),
+    "chocolate_shelf": ("aisle2", 5.0),
+    "snacks_shelf": ("aisle2", 6.0),
+
+    # Aisle 3 - Dairy
+    "milk_shelf": ("aisle3", 3.0),
+    "curd_shelf": ("aisle3", 4.0),
+    "cheese_shelf": ("aisle3", 5.0),
+    "butter_shelf": ("aisle3", 6.0),
+    "paneer_shelf": ("aisle3", 7.0),
+
+    # Aisle 4 - Fruits and vegetables
+    "fruits_shelf": ("aisle4", 3.0),
+    "vegetables_shelf": ("aisle4", 4.0),
+
+    # Aisle 5 - Rice, grains and pulses
+    "rice_shelf": ("aisle5", 3.0),
+    "grains_shelf": ("aisle5", 4.0),
+    "pulses_shelf": ("aisle5", 5.0),
+
+    # Aisle 6 - Beverages and cooking essentials
+    "beverages_shelf": ("aisle6", 3.0),
+    "tea_coffee_shelf": ("aisle6", 4.0),
+    "oils_shelf": ("aisle6", 5.0),
+    "spices_shelf": ("aisle6", 6.0),
+    "cooking_essentials_shelf": ("aisle6", 7.0),
+
+    # Aisle 7 - Personal care, household and frozen
+    "shampoo_shelf": ("aisle7", 3.0),
+    "skincare_shelf": ("aisle7", 4.0),
+    "oral_care_shelf": ("aisle7", 5.0),
+    "household_shelf": ("aisle7", 6.0),
+    "cleaning_shelf": ("aisle7", 7.0),
+    "frozen_shelf": ("aisle7", 8.0),
+    "ready_to_eat_shelf": ("aisle7", 9.0),
 }
+
+
+for shelf, (aisle, distance) in shelf_connections.items():
+    add_connection(shelf, aisle, distance)
+
+
+# ----------------------------------------------------------
+# 6. DISTANCE LOOKUP
+# ----------------------------------------------------------
+
+def get_distance(location_a, location_b):
+    """
+    Return estimated walking distance in metres
+    between two directly connected locations.
+    """
+
+    key = tuple(sorted((location_a, location_b)))
+
+    if key not in supermarket_distances:
+        raise ValueError(
+            f"Distance not defined between "
+            f"{location_a} and {location_b}"
+        )
+
+    return supermarket_distances[key]

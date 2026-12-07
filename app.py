@@ -12,7 +12,7 @@ from navigation.products import (
     search_product,
     products as product_catalogue
 )
-from navigation.bfs import bfs
+from navigation.dijkstra import dijkstra_with_distance
 from navigation.map import supermarket_map
 import navigation.map as map_module
 
@@ -386,6 +386,7 @@ def navigation_checkpoints():
         'checkpoint_qr.html',
         checkpoint_ids=list(supermarket_map.keys())
     )
+
 @app.route('/navigation')
 def navigation():
     if 'user_id' not in session:
@@ -398,6 +399,7 @@ def navigation():
     destination = None
     route = []
     route_text = None
+    route_distance = None
 
     if product:
         aisle_number = product['aisle']
@@ -405,38 +407,61 @@ def navigation():
         shelf_destination = product['destination']
 
         try:
-            # Calculate the complete BFS route to the exact shelf
-            route = bfs('entrance', shelf_destination)
-
+            route, route_distance = dijkstra_with_distance(
+                'entrance',
+                shelf_destination
+            )
         except ValueError:
             flash("No walking route found for this product.")
             return redirect(url_for('products'))
 
         destination = {
-            "aisle": f"Aisle {aisle_number}",
+            "aisle": str(aisle_number).replace("Aisle ", "").replace("aisle ", ""),
             "shelf": f"Section {section}",
             "shelf_name": shelf_destination,
             "product": product['name']
         }
 
-        # Convert BFS nodes into readable directions
-        route_labels = []
 
-        for node in route:
-            if node == "entrance":
-                route_labels.append("Entrance")
+    route_labels = []
 
-            elif node.startswith("aisle"):
-                route_labels.append(
-                    f"Aisle {node.replace('aisle', '')}"
-                )
+    for node in route:
+        if node == "entrance":
+            route_labels.append("Entrance")
 
-            elif node.endswith("_shelf"):
-                route_labels.append(
-                    f"Section {section} - {product['name']} Shelf"
-                )
+        elif node == "checkout":
+            route_labels.append("Checkout")
 
-        route_text = " → ".join(route_labels)
+        elif node.startswith("front_cross_"):
+            number = node.replace("front_cross_", "")
+            route_labels.append(f"Front Cross-Corridor {number}")
+
+        elif node.startswith("middle_cross_"):
+            number = node.replace("middle_cross_", "")
+            route_labels.append(f"Middle Cross-Corridor {number}")
+
+        elif node.startswith("rear_cross_"):
+            number = node.replace("rear_cross_", "")
+            route_labels.append(f"Rear Cross-Corridor {number}")
+
+        elif node.endswith("_front"):
+            aisle = node.replace("aisle", "").replace("_front", "")
+            route_labels.append(f"Aisle {aisle} Front")
+
+        elif node.endswith("_rear"):
+            aisle = node.replace("aisle", "").replace("_rear", "")
+            route_labels.append(f"Aisle {aisle} Rear")
+
+        elif node.startswith("aisle"):
+            aisle = node.replace("aisle", "")
+            route_labels.append(f"Aisle {aisle}")
+
+        elif node.endswith("_shelf"):
+            route_labels.append(
+                f"{section} - {product['name']} Shelf"
+            )
+
+    route_text = " → ".join(route_labels)
 
     return render_template(
         'navigation.html',
@@ -445,8 +470,10 @@ def navigation():
         destination=destination,
         route_text=route_text,
         bfs_route=route,
+        route_distance=route_distance,
         start_location="entrance"
     )
+
 
 @app.route('/checkout')
 def checkout():
@@ -454,7 +481,6 @@ def checkout():
         flash("Please log in first.")
         return redirect(url_for('login'))
 
-    conn = get_db_connection()
     conn = get_db_connection()
 
     counter1_count = conn.execute("""
@@ -493,6 +519,7 @@ def checkout():
     )
 
 
+
 @app.route('/api/navigation')
 def api_navigation():
     if 'user_id' not in session:
@@ -509,9 +536,10 @@ def api_navigation():
     shelf_destination = product['destination']
 
     try:
-        # Calculate the complete BFS route to the exact shelf
-        route = bfs('entrance', shelf_destination)
-
+        route, route_distance = dijkstra_with_distance(
+            'entrance',
+            shelf_destination
+        )
     except ValueError:
         return jsonify({"error": "Route not found"}), 400
 
@@ -521,10 +549,32 @@ def api_navigation():
         if node == "entrance":
             route_labels.append("Entrance")
 
+        elif node == "checkout":
+            route_labels.append("Checkout")
+
+        elif node.startswith("front_cross_"):
+            number = node.replace("front_cross_", "")
+            route_labels.append(f"Front Cross-Corridor {number}")
+
+        elif node.startswith("middle_cross_"):
+            number = node.replace("middle_cross_", "")
+            route_labels.append(f"Middle Cross-Corridor {number}")
+
+        elif node.startswith("rear_cross_"):
+            number = node.replace("rear_cross_", "")
+            route_labels.append(f"Rear Cross-Corridor {number}")
+
+        elif node.endswith("_front"):
+            aisle = node.replace("aisle", "").replace("_front", "")
+            route_labels.append(f"Aisle {aisle} Front")
+
+        elif node.endswith("_rear"):
+            aisle = node.replace("aisle", "").replace("_rear", "")
+            route_labels.append(f"Aisle {aisle} Rear")
+
         elif node.startswith("aisle"):
-            route_labels.append(
-                f"Aisle {node.replace('aisle', '')}"
-            )
+            aisle = node.replace("aisle", "")
+            route_labels.append(f"Aisle {aisle}")
 
         elif node.endswith("_shelf"):
             route_labels.append(
@@ -540,8 +590,12 @@ def api_navigation():
         "destination": shelf_destination,
         "route": route,
         "route_labels": route_labels,
-        "route_text": " → ".join(route_labels)
+        "route_text": " → ".join(route_labels),
+        "route_distance": round(route_distance, 2),
+        "distance_unit": "metres",
+        "algorithm": "Dijkstra"
     })
+
 
 @app.route('/api/qr_checkpoint', methods=['POST'])
 def api_qr_checkpoint():
@@ -553,11 +607,9 @@ def api_qr_checkpoint():
     checkpoint = str(data.get('checkpoint', '')).strip()
     selected_product = str(data.get('product', '')).strip()
 
-    # Validate the scanned checkpoint
     if checkpoint not in supermarket_map:
         return jsonify({"error": "Invalid QR checkpoint"}), 400
 
-    # Find the selected product
     product = search_product(selected_product)
 
     if not product:
@@ -566,20 +618,48 @@ def api_qr_checkpoint():
     destination = product['destination']
 
     try:
-        # Recalculate BFS from scanned position
-        route = bfs(checkpoint, destination)
+        route, route_distance = dijkstra_with_distance(
+            checkpoint,
+            destination
+        )
     except ValueError:
-        return jsonify({"error": "No route found from this checkpoint"}), 400
+        return jsonify({
+            "error": "No route found from this checkpoint"
+        }), 400
 
     route_labels = []
 
     for node in route:
         if node == "entrance":
             route_labels.append("Entrance")
+
         elif node == "checkout":
             route_labels.append("Checkout")
+
+        elif node.startswith("front_cross_"):
+            number = node.replace("front_cross_", "")
+            route_labels.append(f"Front Cross-Corridor {number}")
+
+        elif node.startswith("middle_cross_"):
+            number = node.replace("middle_cross_", "")
+            route_labels.append(f"Middle Cross-Corridor {number}")
+
+        elif node.startswith("rear_cross_"):
+            number = node.replace("rear_cross_", "")
+            route_labels.append(f"Rear Cross-Corridor {number}")
+
+        elif node.endswith("_front"):
+            aisle = node.replace("aisle", "").replace("_front", "")
+            route_labels.append(f"Aisle {aisle} Front")
+
+        elif node.endswith("_rear"):
+            aisle = node.replace("aisle", "").replace("_rear", "")
+            route_labels.append(f"Aisle {aisle} Rear")
+
         elif node.startswith("aisle"):
-            route_labels.append("Aisle " + node.replace("aisle", ""))
+            aisle = node.replace("aisle", "")
+            route_labels.append(f"Aisle {aisle}")
+
         elif node.endswith("_shelf"):
             route_labels.append(
                 f"{product['section']} - {product['name']} Shelf"
@@ -597,9 +677,11 @@ def api_qr_checkpoint():
         "destination": destination,
         "route": route,
         "route_labels": route_labels,
-        "route_text": " → ".join(route_labels)
+        "route_text": " → ".join(route_labels),
+        "route_distance": round(route_distance, 2),
+        "distance_unit": "metres",
+        "algorithm": "Dijkstra"
     })
-
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():

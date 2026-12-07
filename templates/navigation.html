@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,134 +7,765 @@
     <meta name="theme-color" content="#176b45">
     <title>SmartQ - Indoor Navigation</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
     <style>
         :root {
-            --green:#176b45; --dark-green:#105337; --mint:#e8f3eb;
-            --cream:#f7faf6; --text:#202c25; --muted:#758078;
+            --green:#176b45;
+            --dark-green:#105337;
+            --mint:#e8f3eb;
+            --cream:#f7faf6;
+            --text:#202c25;
+            --muted:#758078;
         }
+
         * { box-sizing:border-box; }
-        body { margin:0; background:var(--cream); color:var(--text); font-family:Inter,"Segoe UI",sans-serif; }
-        .nav-header { min-height:72px; padding:0 7%; display:flex; align-items:center; justify-content:space-between; gap:15px; background:#fff; border-bottom:1px solid #e5eee7; }
-        .nav-logo { color:var(--green); text-decoration:none; font-size:27px; font-weight:850; }
-        .header-links { display:flex; gap:20px; }
-        .header-links a { color:var(--green); text-decoration:none; font-size:13px; font-weight:750; }
-        .page-intro { padding:30px 20px 22px; text-align:center; }
-        .page-tag { display:inline-block; padding:8px 15px; background:var(--mint); color:var(--green); border-radius:30px; font-size:10px; font-weight:850; letter-spacing:1px; }
-        .page-intro h1 { margin:14px 0 7px; font-size:clamp(27px,4vw,38px); }
+
+        body {
+            margin:0;
+            background:var(--cream);
+            color:var(--text);
+            font-family:Inter,"Segoe UI",sans-serif;
+        }
+
+        .nav-header {
+            min-height:72px;
+            padding:0 7%;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:15px;
+            background:white;
+            border-bottom:1px solid #e5eee7;
+        }
+
+        .nav-logo {
+            color:var(--green);
+            text-decoration:none;
+            font-size:27px;
+            font-weight:850;
+        }
+
+        .header-links {
+            display:flex;
+            gap:20px;
+        }
+
+        .header-links a {
+            color:var(--green);
+            text-decoration:none;
+            font-size:13px;
+            font-weight:750;
+        }
+
+        .nav-content {
+            width:min(1200px,94%);
+            margin:auto;
+            padding-bottom:55px;
+        }
+
+        .page-intro {
+            padding:30px 20px 22px;
+            text-align:center;
+        }
+
+        .page-tag {
+            display:inline-block;
+            padding:8px 15px;
+            background:var(--mint);
+            color:var(--green);
+            border-radius:30px;
+            font-size:10px;
+            font-weight:850;
+            letter-spacing:1px;
+        }
+
+        .page-intro h1 {
+            margin:14px 0 7px;
+            font-size:clamp(27px,4vw,38px);
+        }
+
         .page-intro h1 span { color:var(--green); }
-        .page-intro p { margin:0; color:var(--muted); font-size:13px; line-height:1.7; }
-        .nav-content { width:min(1200px,94%); margin:auto; padding-bottom:55px; }
-        .destination-banner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; padding:21px 24px; margin-bottom:20px; background:#fff; border:1px solid #e4eee6; border-radius:18px; box-shadow:0 7px 24px #1e412b0b; }
-        .destination-copy small,.product-card-copy small { color:var(--green); font-size:10px; font-weight:850; letter-spacing:1px; }
-        .destination-copy h2 { margin:7px 0 4px; font-size:21px; }
-        .destination-copy p,.product-card-copy p { margin:0; color:var(--muted); font-size:12px; }
-        .destination-badges { display:flex; flex-wrap:wrap; gap:9px; }
-        .destination-badge,.destination-chip { padding:10px 14px; background:var(--mint); border-radius:10px; color:var(--dark-green); font-size:12px; font-weight:800; }
-        .view-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 13px; }
+
+        .page-intro p {
+            margin:0;
+            color:var(--muted);
+            font-size:13px;
+            line-height:1.7;
+        }
+
+        .destination-banner {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:18px;
+            padding:21px 24px;
+            margin-bottom:20px;
+            background:white;
+            border:1px solid #e4eee6;
+            border-radius:18px;
+            box-shadow:0 7px 24px #1e412b0b;
+        }
+
+        .destination-copy small,
+        .product-card-copy small {
+            color:var(--green);
+            font-size:10px;
+            font-weight:850;
+            letter-spacing:1px;
+        }
+
+        .destination-copy h2 {
+            margin:7px 0 4px;
+            font-size:21px;
+        }
+
+        .destination-copy p,
+        .product-card-copy p {
+            margin:0;
+            color:var(--muted);
+            font-size:12px;
+        }
+
+        .destination-badges {
+            display:flex;
+            flex-wrap:wrap;
+            gap:9px;
+        }
+
+        .destination-badge,
+        .destination-chip {
+            padding:10px 14px;
+            background:var(--mint);
+            border-radius:10px;
+            color:var(--dark-green);
+            font-size:12px;
+            font-weight:800;
+        }
+
+        .view-toolbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:12px;
+            margin:20px 0 13px;
+        }
+
         .view-toolbar strong { font-size:14px; }
-        .view-toggle,.next-step { padding:12px 19px; background:var(--green); color:#fff; border:0; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; }
-        .view-toggle:hover,.next-step:hover { background:var(--dark-green); }
-        .view-panel { animation:fadeIn .35s ease both; }
+
+        .view-toggle,
+        .next-step,
+        .qr-button {
+            padding:12px 19px;
+            background:var(--green);
+            color:white;
+            border:0;
+            border-radius:10px;
+            font-size:12px;
+            font-weight:800;
+            cursor:pointer;
+        }
+
+        .view-toggle:hover,
+        .next-step:hover,
+        .qr-button:hover {
+            background:var(--dark-green);
+        }
+
+        button:disabled {
+            opacity:.5;
+            cursor:not-allowed;
+        }
+
         .view-panel[hidden] { display:none!important; }
 
-        /* First-person scene */
-        .first-person-panel { position:relative; min-height:590px; overflow:hidden; background:#dce7df; border:1px solid #d3e0d6; border-radius:22px; box-shadow:0 12px 35px #1841271a; }
-        .scene-label { position:absolute; top:18px; left:18px; z-index:10; padding:10px 14px; background:#fffffff2; border:1px solid #e4eee6; border-radius:10px; color:var(--green); font-size:11px; font-weight:850; box-shadow:0 4px 15px #00000012; }
-        .aisle-ceiling { position:absolute; inset:0 0 auto; height:35%; background:repeating-linear-gradient(90deg,transparent 0 130px,#ffffff7a 130px 138px),linear-gradient(180deg,#f8faf6,#dce7df); clip-path:polygon(0 0,100% 0,76% 100%,24% 100%); }
-        .ceiling-light { position:absolute; top:12%; left:50%; width:18%; height:12px; transform:translateX(-50%); background:#fff; border-radius:50%; box-shadow:0 0 24px 10px #ffffffb3; }
-        .aisle-floor { position:absolute; left:0; right:0; bottom:0; height:70%; background:repeating-linear-gradient(90deg,transparent 0 95px,#71827322 95px 97px),linear-gradient(180deg,#e6e9df,#cbd4c9); clip-path:polygon(24% 0,76% 0,100% 100%,0 100%); }
-        .floor-center { position:absolute; left:50%; top:33%; bottom:0; width:2px; background:#ffffff73; transform:translateX(-50%); }
-        .shelf-wall { position:absolute; top:15%; bottom:12%; width:31%; display:flex; flex-direction:column; justify-content:space-around; padding:18px 15px; background:repeating-linear-gradient(180deg,#a8b5a8 0 7px,#718475 7px 11px,#cbd4c8 11px 65px); border:5px solid #87998a; box-shadow:inset 0 0 20px #00000021; }
-        .shelf-wall.left { left:-2%; transform:perspective(500px) rotateY(13deg); transform-origin:left center; border-left:0; }
-        .shelf-wall.right { right:-2%; transform:perspective(500px) rotateY(-13deg); transform-origin:right center; border-right:0; }
-        .shelf-row { min-height:48px; display:flex; align-items:center; justify-content:space-around; gap:5px; padding:5px; background:#f5f8f2e0; border-radius:4px; box-shadow:0 3px 5px #0000001a; }
-        .shelf-product { width:15%; height:27px; border-radius:4px; background:#d8b66e; }
+        /* QR scanner */
+
+        .qr-scanner-panel {
+            margin:18px 0;
+            padding:20px;
+            background:white;
+            border:1px solid #e4eee6;
+            border-radius:17px;
+            text-align:center;
+        }
+
+        .qr-scanner-panel h2 {
+            margin:0 0 7px;
+            color:var(--green);
+            font-size:17px;
+        }
+
+        .qr-scanner-panel p {
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.6;
+        }
+
+        #qr-reader {
+            width:100%;
+            max-width:400px;
+            margin:15px auto;
+        }
+
+        #qrScanStatus {
+            min-height:20px;
+            font-weight:700;
+        }
+
+        /* First-person view */
+
+        .first-person-panel {
+            position:relative;
+            min-height:590px;
+            overflow:hidden;
+            background:#dce7df;
+            border:1px solid #d3e0d6;
+            border-radius:22px;
+            box-shadow:0 12px 35px #1841271a;
+        }
+
+        .scene-label {
+            position:absolute;
+            top:18px;
+            left:18px;
+            z-index:10;
+            padding:10px 14px;
+            background:#fffffff2;
+            border:1px solid #e4eee6;
+            border-radius:10px;
+            color:var(--green);
+            font-size:11px;
+            font-weight:850;
+        }
+
+        .aisle-ceiling {
+            position:absolute;
+            inset:0 0 auto;
+            height:35%;
+            background:repeating-linear-gradient(
+                90deg,transparent 0 130px,#ffffff7a 130px 138px
+            ),linear-gradient(180deg,#f8faf6,#dce7df);
+            clip-path:polygon(0 0,100% 0,76% 100%,24% 100%);
+        }
+
+        .ceiling-light {
+            position:absolute;
+            top:12%;
+            left:50%;
+            width:18%;
+            height:12px;
+            transform:translateX(-50%);
+            background:white;
+            border-radius:50%;
+            box-shadow:0 0 24px 10px #ffffffb3;
+        }
+
+        .aisle-floor {
+            position:absolute;
+            left:0;
+            right:0;
+            bottom:0;
+            height:70%;
+            background:repeating-linear-gradient(
+                90deg,transparent 0 95px,#71827322 95px 97px
+            ),linear-gradient(180deg,#e6e9df,#cbd4c9);
+            clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);
+        }
+
+        .floor-center {
+            position:absolute;
+            left:50%;
+            top:33%;
+            bottom:0;
+            width:2px;
+            background:#ffffff73;
+            transform:translateX(-50%);
+        }
+
+        .shelf-wall {
+            position:absolute;
+            top:15%;
+            bottom:12%;
+            width:31%;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-around;
+            padding:18px 15px;
+            background:repeating-linear-gradient(
+                180deg,#a8b5a8 0 7px,#718475 7px 11px,#cbd4c8 11px 65px
+            );
+            border:5px solid #87998a;
+            box-shadow:inset 0 0 20px #00000021;
+        }
+
+        .shelf-wall.left {
+            left:-2%;
+            transform:perspective(500px) rotateY(13deg);
+        }
+
+        .shelf-wall.right {
+            right:-2%;
+            transform:perspective(500px) rotateY(-13deg);
+        }
+
+        .shelf-row {
+            min-height:48px;
+            display:flex;
+            align-items:center;
+            justify-content:space-around;
+            gap:5px;
+            padding:5px;
+            background:#f5f8f2e0;
+            border-radius:4px;
+        }
+
+        .shelf-product {
+            width:15%;
+            height:27px;
+            border-radius:4px;
+            background:#d8b66e;
+        }
+
         .shelf-product:nth-child(2) { height:34px; background:#8fb9a0; }
         .shelf-product:nth-child(3) { height:24px; background:#e6a56e; }
         .shelf-product:nth-child(4) { height:31px; background:#9aaed1; }
         .shelf-product:nth-child(5) { height:26px; background:#d3a1b0; }
-        .walkway { position:absolute; top:25%; bottom:5%; left:31%; right:31%; overflow:hidden; background:linear-gradient(180deg,#f8faf659,#f5f8f08c); clip-path:polygon(36% 0,64% 0,100% 100%,0 100%); }
-        .walkway-line { position:absolute; top:8%; bottom:0; left:50%; width:5px; transform:translateX(-50%); background:repeating-linear-gradient(180deg,#fff 0 20px,transparent 20px 36px); opacity:.8; }
-        .direction-guide { position:absolute; z-index:6; left:50%; top:47%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:9px; text-align:center; animation:guideFloat 1.8s ease-in-out infinite; }
-        .direction-arrow { width:68px; height:68px; display:grid; place-items:center; background:#176b45f0; border:4px solid white; border-radius:50%; color:white; font-size:35px; box-shadow:0 7px 22px #0f4b2d4d; }
-        .direction-caption { padding:8px 13px; background:#fffffff5; border-radius:30px; color:var(--green); font-size:11px; font-weight:850; box-shadow:0 3px 12px #0000001a; }
-        .product-info-card { position:absolute; z-index:9; left:50%; bottom:20px; transform:translateX(-50%); width:min(510px,calc(100% - 30px)); display:flex; align-items:center; gap:16px; padding:17px; background:#fffffff7; border:1px solid #e3eee5; border-radius:17px; box-shadow:0 8px 28px #14372029; }
-        .product-initial { flex-shrink:0; width:58px; height:58px; display:grid; place-items:center; background:var(--mint); border-radius:13px; color:var(--green); font-size:25px; font-weight:850; }
-        .product-card-copy { min-width:0; flex:1; }
-        .product-card-copy h3 { margin:5px 0; font-size:17px; }
-        .product-card-copy small { font-size:9px; }
-        .destination-chip { flex-shrink:0; padding:9px 11px; font-size:11px; }
 
-        /* Floating route mini-map in first-person view */
-        .live-mini-map { position:absolute; z-index:12; top:18px; right:18px; width:min(300px,43%); padding:10px; background:#ffffffed; border:1px solid #dce9df; border-radius:14px; box-shadow:0 8px 24px #173d2630; }
-        .mini-map-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 7px; color:var(--green); font-size:10px; font-weight:900; letter-spacing:.5px; }
-        .mini-map-heading span { color:#6d7d72; font-size:9px; font-weight:700; letter-spacing:0; }
-        .mini-map-svg { display:block; width:100%; height:auto; aspect-ratio:1000/650; background:#f3f7f2; border:1px solid #e0e9e1; border-radius:8px; }
-        .mini-aisle { fill:#e3ebe4; stroke:#bdcdbf; stroke-width:3; }
-        .mini-aisle.route-aisle-shape { fill:#d9efdf; stroke:#8cbd98; }
-        .mini-route-line { fill:none; stroke:#15945c; stroke-width:12; stroke-dasharray:20 13; stroke-linecap:round; stroke-linejoin:round; }
-        .mini-start-marker { fill:#15945c; stroke:#fff; stroke-width:7; }
-        .mini-destination-marker { fill:#f1a641; stroke:#fff; stroke-width:7; }
-        .mini-customer-marker { fill:#2563eb; stroke:#fff; stroke-width:8; }
-        .mini-map-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:7px; margin-top:7px; color:#526459; font-size:9px; font-weight:750; }
-        .mini-next-step { padding:6px 8px; border:0; border-radius:7px; background:var(--green); color:white; font-size:9px; font-weight:800; cursor:pointer; }
+        .walkway {
+            position:absolute;
+            top:25%;
+            bottom:5%;
+            left:31%;
+            right:31%;
+            background:linear-gradient(180deg,#f8faf659,#f5f8f08c);
+            clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);
+        }
+
+        .walkway-line {
+            position:absolute;
+            top:8%;
+            bottom:0;
+            left:50%;
+            width:5px;
+            transform:translateX(-50%);
+            background:repeating-linear-gradient(
+                180deg,#fff 0 20px,transparent 20px 36px
+            );
+        }
+
+        .direction-guide {
+            position:absolute;
+            z-index:6;
+            left:50%;
+            top:45%;
+            transform:translate(-50%,-50%);
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:9px;
+            text-align:center;
+            animation:guideFloat 1.8s ease-in-out infinite;
+        }
+
+        .direction-arrow {
+            width:68px;
+            height:68px;
+            display:grid;
+            place-items:center;
+            background:#176b45f0;
+            border:4px solid white;
+            border-radius:50%;
+            color:white;
+            font-size:35px;
+            box-shadow:0 7px 22px #0f4b2d4d;
+        }
+
+        .direction-caption {
+            padding:8px 13px;
+            background:#fffffff5;
+            border-radius:30px;
+            color:var(--green);
+            font-size:11px;
+            font-weight:850;
+            box-shadow:0 3px 12px #0000001a;
+        }
+
+        .product-info-card {
+            position:absolute;
+            z-index:9;
+            left:50%;
+            bottom:20px;
+            transform:translateX(-50%);
+            width:min(510px,calc(100% - 30px));
+            display:flex;
+            align-items:center;
+            gap:16px;
+            padding:17px;
+            background:#fffffff7;
+            border:1px solid #e3eee5;
+            border-radius:17px;
+            box-shadow:0 8px 28px #14372029;
+        }
+
+        .product-initial {
+            flex-shrink:0;
+            width:58px;
+            height:58px;
+            display:grid;
+            place-items:center;
+            background:var(--mint);
+            border-radius:13px;
+            color:var(--green);
+            font-size:25px;
+            font-weight:850;
+        }
+
+        .product-card-copy { min-width:0; flex:1; }
+
+        .product-card-copy h3 {
+            margin:5px 0;
+            font-size:17px;
+        }
+
+        .product-card-copy small { font-size:9px; }
+
+        .destination-chip {
+            flex-shrink:0;
+            padding:9px 11px;
+            font-size:11px;
+        }
+
+        /* Mini map */
+
+        .live-mini-map {
+            position:absolute;
+            z-index:12;
+            top:18px;
+            right:18px;
+            width:min(310px,43%);
+            padding:10px;
+            background:#ffffffed;
+            border:1px solid #dce9df;
+            border-radius:14px;
+            box-shadow:0 8px 24px #173d2630;
+        }
+
+        .mini-map-heading {
+            display:flex;
+            justify-content:space-between;
+            gap:8px;
+            margin-bottom:7px;
+            color:var(--green);
+            font-size:10px;
+            font-weight:900;
+        }
+
+        .mini-map-heading span {
+            color:#6d7d72;
+            font-size:9px;
+        }
+
+        .mini-map-svg {
+            display:block;
+            width:100%;
+            height:auto;
+            background:#f3f7f2;
+            border:1px solid #e0e9e1;
+            border-radius:8px;
+        }
+
+        .mini-route-line {
+            fill:none;
+            stroke:#15945c;
+            stroke-width:10;
+            stroke-dasharray:20 13;
+            stroke-linecap:round;
+            stroke-linejoin:round;
+        }
+
+        .mini-start-marker { fill:#15945c; stroke:white; stroke-width:7; }
+        .mini-destination-marker { fill:#f1a641; stroke:white; stroke-width:7; }
+        .mini-customer-marker { fill:#2563eb; stroke:white; stroke-width:8; }
+
+        .mini-map-footer {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:7px;
+            margin-top:7px;
+            color:#526459;
+            font-size:9px;
+            font-weight:750;
+        }
+
         .mini-map-footer strong { color:#2563eb; }
 
-        .route-note { margin-top:15px; padding:15px 18px; background:white; border:1px solid #e4eee6; border-radius:13px; color:var(--muted); font-size:12px; line-height:1.7; }
+        .mini-next-step {
+            padding:6px 8px;
+            border:0;
+            border-radius:7px;
+            background:var(--green);
+            color:white;
+            font-size:9px;
+            font-weight:800;
+            cursor:pointer;
+        }
+
+        /* Route note */
+
+        .route-note {
+            margin-top:15px;
+            padding:15px 18px;
+            background:white;
+            border:1px solid #e4eee6;
+            border-radius:13px;
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.7;
+        }
+
         .route-note strong { color:var(--green); }
 
-        /* Floor map */
-        .map-panel { padding:23px; background:white; border:1px solid #e5eee7; border-radius:20px; box-shadow:0 8px 28px #1e412b0d; }
-        .map-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
-        .map-heading h2 { margin:0; font-size:19px; }
-        .map-heading span { padding:7px 12px; background:var(--mint); color:var(--green); border-radius:30px; font-size:10px; font-weight:800; }
-        .map-scroll { overflow:auto; padding:12px; background:#eef3ee; border:1px solid #dce7de; border-radius:16px; }
-        .map-inner { position:relative; width:100%; min-width:950px; height:650px; overflow:hidden; background-color:#fbfcf8; background-image:linear-gradient(#1f5b3609 1px,transparent 1px),linear-gradient(90deg,#1f5b3609 1px,transparent 1px); background-size:28px 28px; border:1px solid #dce7de; border-radius:14px; }
-        .entrance { position:absolute; top:18px; left:50%; transform:translateX(-50%); width:175px; padding:12px; background:#e5f4e9; border:2px solid #9bc9a8; border-radius:11px; color:var(--green); font-size:12px; font-weight:850; text-align:center; z-index:5; }
-        .entrance small { display:block; margin-top:4px; color:#668471; font-size:10px; }
-        .route-corridor { position:absolute; inset:0; z-index:4; pointer-events:none; }
-        .route-corridor svg { width:100%; height:100%; }
-        .route-line { fill:none; stroke:#15945c; stroke-width:8; stroke-dasharray:14 10; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 2px 4px #15945c4d); animation:routeFlow 1.2s linear infinite; }
+        /* Overhead floor map */
+
+        .map-panel {
+            padding:23px;
+            background:white;
+            border:1px solid #e5eee7;
+            border-radius:20px;
+            box-shadow:0 8px 28px #1e412b0d;
+        }
+
+        .map-heading {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-bottom:18px;
+        }
+
+        .map-heading h2 {
+            margin:0;
+            font-size:19px;
+        }
+
+        .map-heading span {
+            padding:7px 12px;
+            background:var(--mint);
+            color:var(--green);
+            border-radius:30px;
+            font-size:10px;
+            font-weight:800;
+        }
+
+        .map-scroll {
+            overflow:auto;
+            padding:12px;
+            background:#eef3ee;
+            border:1px solid #dce7de;
+            border-radius:16px;
+        }
+
+        .map-inner {
+            position:relative;
+            width:100%;
+            min-width:950px;
+            aspect-ratio:1000/650;
+            background:#fbfcf8;
+            border:1px solid #dce7de;
+            border-radius:14px;
+            overflow:hidden;
+        }
+
+        .floor-svg {
+            display:block;
+            width:100%;
+            height:100%;
+        }
+
+        .cross-corridor {
+            stroke:#dce9df;
+            stroke-width:24;
+            stroke-linecap:round;
+        }
+
+        .aisle-walkway {
+            stroke:#dce9df;
+            stroke-width:23;
+            stroke-linecap:round;
+        }
+
+        .aisle-center-line {
+            stroke:#b5c9b9;
+            stroke-width:2;
+            stroke-dasharray:7 8;
+        }
+
+        .shelf-block {
+            fill:#e8ece7;
+            stroke:#bdcdbf;
+            stroke-width:2;
+        }
+
+        .shelf-label {
+            fill:#526459;
+            font-size:12px;
+            font-weight:700;
+            text-anchor:middle;
+        }
+
+        .aisle-label {
+            fill:#176b45;
+            font-size:16px;
+            font-weight:850;
+            text-anchor:middle;
+        }
+
+        .corridor-label {
+            fill:#6e8374;
+            font-size:12px;
+            font-weight:800;
+        }
+
+        .map-entrance {
+            fill:#e5f4e9;
+            stroke:#9bc9a8;
+            stroke-width:3;
+        }
+
+        .map-checkout {
+            fill:#fff3e9;
+            stroke:#edc9a8;
+            stroke-width:3;
+        }
+
+        .map-route-line {
+            fill:none;
+            stroke:#15945c;
+            stroke-width:9;
+            stroke-dasharray:15 10;
+            stroke-linecap:round;
+            stroke-linejoin:round;
+            filter:drop-shadow(0 2px 4px #15945c4d);
+            animation:routeFlow 1.2s linear infinite;
+        }
+
         .route-marker { fill:#15945c; stroke:white; stroke-width:4; }
         .destination-marker { fill:#f1a641; stroke:white; stroke-width:5; }
         .customer-marker { fill:#2563eb; stroke:white; stroke-width:5; }
-        .map-aisles { position:absolute; top:140px; left:28px; right:28px; bottom:115px; display:grid; grid-template-columns:repeat(7,minmax(90px,1fr)); gap:18px; z-index:2; }
-        .aisle { display:flex; flex-direction:column; justify-content:space-between; padding:12px 6px; background:#e8ece7; border:1px solid #cbd6cc; border-radius:10px; text-align:center; }
-        .aisle h3 { margin:10px 0; color:#526459; font-size:11px; }
-        .aisle.route-aisle { background:#e2f2e6; border:2px solid #83bd93; }
-        .aisle.selected-aisle { background:#d5efdc; border:2px solid var(--green); box-shadow:0 5px 18px #176b4526; }
-        .shelf { padding:12px 4px; background:linear-gradient(90deg,#fff,#edf3ed,#fff); border:1px solid #cbd8cc; border-radius:7px; color:#526459; font-size:9px; line-height:1.5; }
-        .shelf strong,.shelf span { display:block; }
-        .selected-shelf { background:var(--green); border:2px solid var(--dark-green); color:white; font-weight:800; }
-        .checkout-area { position:absolute; bottom:17px; left:50%; transform:translateX(-50%); width:230px; padding:13px; background:#fff3e9; border:2px solid #edc9a8; border-radius:11px; text-align:center; z-index:5; }
-        .checkout-area strong { display:block; color:#9a613a; font-size:12px; }
-        .checkout-area small { color:#a37b5d; font-size:10px; }
-        .map-legend { display:flex; flex-wrap:wrap; gap:17px; margin-top:17px; color:var(--muted); font-size:11px; }
-        .legend-item { display:flex; align-items:center; gap:7px; }
-        .legend-dot { width:11px; height:11px; background:#f8faf7; border:1px solid #dce7df; border-radius:50%; }
+
+        .map-legend {
+            display:flex;
+            flex-wrap:wrap;
+            gap:17px;
+            margin-top:17px;
+            color:var(--muted);
+            font-size:11px;
+        }
+
+        .legend-item {
+            display:flex;
+            align-items:center;
+            gap:7px;
+        }
+
+        .legend-dot {
+            width:11px;
+            height:11px;
+            border-radius:50%;
+            background:#f8faf7;
+            border:1px solid #dce7df;
+        }
+
         .legend-dot.route-dot { background:#15945c; border:0; }
         .legend-dot.destination-dot { background:#f1a641; border:0; }
         .legend-dot.customer-dot { background:#2563eb; border:0; }
-        .map-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:15px; }
-        .map-controls span { color:var(--muted); font-size:11px; }
-        #api-result { margin-top:20px; padding:19px; background:white; border:1px solid #e3eee5; border-radius:15px; }
-        #api-result h3 { margin-top:0; color:var(--green); font-size:15px; }
-        #api-result p { color:var(--muted); font-size:12px; }
-        .page-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:23px; }
-        .page-actions a { padding:13px 20px; border-radius:10px; text-decoration:none; font-size:12px; font-weight:800; }
+
+        .map-controls {
+            display:flex;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-top:15px;
+        }
+
+        .map-controls span {
+            color:var(--muted);
+            font-size:11px;
+        }
+
+        #api-result {
+            margin-top:20px;
+            padding:19px;
+            background:white;
+            border:1px solid #e3eee5;
+            border-radius:15px;
+        }
+
+        #api-result h3 {
+            margin-top:0;
+            color:var(--green);
+            font-size:15px;
+        }
+
+        #api-result p {
+            color:var(--muted);
+            font-size:12px;
+            overflow-wrap:anywhere;
+        }
+
+        .page-actions {
+            display:flex;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-top:23px;
+        }
+
+        .page-actions a {
+            padding:13px 20px;
+            border-radius:10px;
+            text-decoration:none;
+            font-size:12px;
+            font-weight:800;
+        }
+
         .back-link { background:var(--mint); color:var(--green); }
         .dashboard-link { background:var(--green); color:white; }
-        .nav-footer { padding:22px; background:white; border-top:1px solid #e8eee9; color:#89948b; text-align:center; font-size:11px; }
-        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes guideFloat { 0%,100% { margin-top:0; } 50% { margin-top:-9px; } }
-        @keyframes routeFlow { to { stroke-dashoffset:-48; } }
+
+        .nav-footer {
+            padding:22px;
+            background:white;
+            border-top:1px solid #e8eee9;
+            color:#89948b;
+            text-align:center;
+            font-size:11px;
+        }
+
+        @keyframes guideFloat {
+            0%,100% { margin-top:0; }
+            50% { margin-top:-9px; }
+        }
+
+        @keyframes routeFlow {
+            to { stroke-dashoffset:-50; }
+        }
+
         @media(max-width:650px) {
-            .nav-header { padding:0 18px; } .header-links { gap:12px; } .header-links a { font-size:11px; }
-            .destination-banner { padding:17px; } .destination-badges { width:100%; }
+            .nav-header { padding:0 18px; }
+            .header-links { gap:12px; }
+            .header-links a { font-size:11px; }
+            .destination-banner { padding:17px; }
+            .destination-badges { width:100%; }
             .destination-badge { flex:1; text-align:center; }
             .first-person-panel { min-height:540px; }
             .shelf-wall { width:34%; padding:10px 5px; }
-            .shelf-wall.left { left:-7%; } .shelf-wall.right { right:-7%; }
+            .shelf-wall.left { left:-7%; }
+            .shelf-wall.right { right:-7%; }
             .walkway { left:27%; right:27%; }
             .direction-arrow { width:55px; height:55px; font-size:28px; }
             .product-info-card { bottom:13px; gap:10px; padding:12px; }
@@ -142,14 +774,23 @@
             .destination-chip { font-size:9px; padding:8px; }
             .map-panel { padding:14px; }
             .live-mini-map { top:12px; right:12px; width:min(235px,48%); padding:7px; }
-            .mini-map-heading { font-size:8px; } .mini-map-footer { font-size:8px; }
+            .mini-map-heading { font-size:8px; }
+            .mini-map-footer { font-size:8px; }
             .scene-label { top:12px; left:12px; font-size:9px; }
             .direction-guide { top:48%; }
         }
-        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                animation:none!important;
+                transition:none!important;
+            }
+        }
     </style>
 </head>
+
 <body>
+
 <header class="nav-header">
     <a class="nav-logo" href="{{ url_for('dashboard') }}">SmartQ.</a>
     <div class="header-links">
@@ -159,15 +800,18 @@
 </header>
 
 <main class="nav-content">
+
     <section class="page-intro">
         <span class="page-tag">SMART SUPERMARKET NAVIGATION</span>
         <h1>Find your product <span>easily.</span></h1>
-        <p>Follow the suggested route to locate your product inside the store.</p>
+        <p>Follow the suggested shortest estimated walking route to locate your product.</p>
     </section>
 
     {% if product and destination %}
     {% set aisle_number = destination.get('aisle', product.get('aisle', '—')) %}
     {% set section_name = destination.get('section', product.get('section', '—')) %}
+    {% set aisle_label = aisle_number|string|replace('Aisle ', '')|replace('aisle ', '')|trim %}
+    {% set aisle_label = 'Aisle ' ~ aisle_label %}
     <section class="destination-banner">
         <div class="destination-copy">
             <small>YOUR SELECTED PRODUCT</small>
@@ -175,7 +819,7 @@
             <p>{{ product.category }} · Supermarket destination</p>
         </div>
         <div class="destination-badges">
-            <div class="destination-badge">Aisle {{ aisle_number }}</div>
+            <div class="destination-badge">{{ aisle_label }}</div>
             <div class="destination-badge">Section {{ section_name }}</div>
         </div>
     </section>
@@ -191,80 +835,163 @@
 
     <div class="view-toolbar">
         <strong id="viewTitle">First-person aisle navigation</strong>
-        <button class="view-toggle" id="mapViewToggle" type="button" aria-pressed="false">View Floor Map</button>
+        <button class="view-toggle" id="mapViewToggle" type="button"
+                aria-pressed="false">View Floor Map</button>
     </div>
 
-<section class="qr-scanner-panel">
-    <h2>QR Checkpoint Navigation</h2>
-    <p>Scan a supermarket checkpoint QR code to update your current position.</p>
+    <!-- QR CHECKPOINT SCANNER -->
 
-    <button type="button" id="startQrScanner">
-        Start QR Scanner
-    </button>
+    <section class="qr-scanner-panel">
+        <h2>QR Checkpoint Navigation</h2>
+        <p>Scan a supermarket checkpoint QR code to update your current position.</p>
 
-    <button type="button" id="stopQrScanner" disabled>
-        Stop Scanner
-    </button>
+        <button type="button" class="qr-button" id="startQrScanner">
+            Start QR Scanner
+        </button>
 
-    <div id="qr-reader" style="width:100%; max-width:400px; margin:15px auto;"></div>
+        <button type="button" class="qr-button" id="stopQrScanner" disabled>
+            Stop Scanner
+        </button>
 
-    <p id="qrScanStatus" role="status">
-        Scanner is ready. Select Start QR Scanner.
-    </p>
-</section>
+        <div id="qr-reader"></div>
 
+        <p id="qrScanStatus" role="status">
+            Scanner is ready. Select Start QR Scanner.
+        </p>
+    </section>
 
-    <!-- FIRST-PERSON VIEW WITH LIVE BFS MINI-MAP -->
+    <!-- FIRST-PERSON VIEW -->
+
     <section class="view-panel first-person-panel" id="firstPersonView">
+
         <div class="scene-label">SMARTQ · INDOOR VIEW</div>
-        <div class="aisle-ceiling"><div class="ceiling-light"></div></div>
-        <div class="aisle-floor"><div class="floor-center"></div></div>
+
+        <div class="aisle-ceiling">
+            <div class="ceiling-light"></div>
+        </div>
+
+        <div class="aisle-floor">
+            <div class="floor-center"></div>
+        </div>
 
         <div class="shelf-wall left">
-            {% for row in range(4) %}<div class="shelf-row">{% for item in range(5) %}<span class="shelf-product"></span>{% endfor %}</div>{% endfor %}
+            {% for row in range(4) %}
+            <div class="shelf-row">
+                {% for item in range(5) %}
+                <span class="shelf-product"></span>
+                {% endfor %}
+            </div>
+            {% endfor %}
         </div>
+
         <div class="shelf-wall right">
-            {% for row in range(4) %}<div class="shelf-row">{% for item in range(5) %}<span class="shelf-product"></span>{% endfor %}</div>{% endfor %}
+            {% for row in range(4) %}
+            <div class="shelf-row">
+                {% for item in range(5) %}
+                <span class="shelf-product"></span>
+                {% endfor %}
+            </div>
+            {% endfor %}
         </div>
-        <div class="walkway"><div class="walkway-line"></div></div>
+
+        <div class="walkway">
+            <div class="walkway-line"></div>
+        </div>
 
         {% if product and destination %}
-        <div class="live-mini-map" aria-label="Live BFS route mini map">
-            <div class="mini-map-heading">LIVE ROUTE MAP <span>BFS GUIDANCE</span></div>
-            <svg class="mini-map-svg" id="miniMapSvg" viewBox="0 0 1000 650" role="img" aria-label="Mini map showing your position and route to the selected product">
-                <rect x="0" y="0" width="1000" height="650" fill="#f3f7f2"/>
-                <rect class="mini-aisle" x="35" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="160" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="285" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="410" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="535" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="660" y="145" width="95" height="390" rx="12"/>
-                <rect class="mini-aisle" x="785" y="145" width="95" height="390" rx="12"/>
-                <g fill="#64766a" font-size="25" font-weight="700" text-anchor="middle">
-                    <text x="82" y="130">A1</text><text x="207" y="130">A2</text>
-                    <text x="332" y="130">A3</text><text x="457" y="130">A4</text>
-                    <text x="582" y="130">A5</text><text x="707" y="130">A6</text>
-                    <text x="832" y="130">A7</text>
+
+        <div class="live-mini-map">
+            <div class="mini-map-heading">
+                LIVE ROUTE MAP
+                <span>DIJKSTRA GUIDANCE</span>
+            </div>
+
+            <svg class="mini-map-svg" id="miniMapSvg"
+                 viewBox="0 0 1000 650"
+                 role="img"
+                 aria-label="Mini map showing the supermarket route">
+
+                <rect width="1000" height="650" fill="#f3f7f2"/>
+
+                <g stroke="#dce9df" stroke-width="25" stroke-linecap="round">
+                    <path d="M100 140 H900"/>
+                    <path d="M100 325 H900"/>
+                    <path d="M100 510 H900"/>
+                    <path d="M100 180 V470 M233 180 V470 M366 180 V470"/>
+                    <path d="M499 180 V470 M632 180 V470 M765 180 V470 M898 180 V470"/>
                 </g>
-                <text x="500" y="45" fill="#176b45" font-size="25" font-weight="800" text-anchor="middle">ENTRANCE</text>
-                <text x="500" y="625" fill="#9a613a" font-size="23" font-weight="800" text-anchor="middle">CHECKOUT</text>
-                <path id="miniRoutePath" class="mini-route-line" d=""></path>
-                <circle id="miniRouteStart" class="mini-start-marker" cx="0" cy="0" r="17"/>
-                <circle id="miniRouteDestination" class="mini-destination-marker" cx="0" cy="0" r="20"/>
-                <circle id="miniCustomerPosition" class="mini-customer-marker" cx="0" cy="0" r="22"/>
+
+                <g fill="#e8ece7" stroke="#bdcdbf" stroke-width="3">
+                    <rect x="55" y="205" width="27" height="230" rx="5"/>
+                    <rect x="118" y="205" width="27" height="230" rx="5"/>
+                    <rect x="188" y="205" width="27" height="230" rx="5"/>
+                    <rect x="251" y="205" width="27" height="230" rx="5"/>
+                    <rect x="321" y="205" width="27" height="230" rx="5"/>
+                    <rect x="384" y="205" width="27" height="230" rx="5"/>
+                    <rect x="454" y="205" width="27" height="230" rx="5"/>
+                    <rect x="517" y="205" width="27" height="230" rx="5"/>
+                    <rect x="587" y="205" width="27" height="230" rx="5"/>
+                    <rect x="650" y="205" width="27" height="230" rx="5"/>
+                    <rect x="720" y="205" width="27" height="230" rx="5"/>
+                    <rect x="783" y="205" width="27" height="230" rx="5"/>
+                    <rect x="853" y="205" width="27" height="230" rx="5"/>
+                    <rect x="916" y="205" width="27" height="230" rx="5"/>
+                </g>
+
+                <g fill="#176b45" font-size="24" font-weight="800" text-anchor="middle">
+                    <text x="100" y="115">A1</text>
+                    <text x="233" y="115">A2</text>
+                    <text x="366" y="115">A3</text>
+                    <text x="499" y="115">A4</text>
+                    <text x="632" y="115">A5</text>
+                    <text x="765" y="115">A6</text>
+                    <text x="898" y="115">A7</text>
+                </g>
+
+                <text x="500" y="45" fill="#176b45"
+                      font-size="25" font-weight="800" text-anchor="middle">
+                    ENTRANCE
+                </text>
+
+                <text x="500" y="625" fill="#9a613a"
+                      font-size="23" font-weight="800" text-anchor="middle">
+                    CHECKOUT
+                </text>
+
+                <path id="miniRoutePath" class="mini-route-line" d=""/>
+
+                <circle id="miniRouteStart" class="mini-start-marker"
+                        cx="0" cy="0" r="17"/>
+
+                <circle id="miniRouteDestination"
+                        class="mini-destination-marker"
+                        cx="0" cy="0" r="20"/>
+
+                <circle id="miniCustomerPosition"
+                        class="mini-customer-marker"
+                        cx="0" cy="0" r="22"/>
             </svg>
+
             <div class="mini-map-footer">
                 <span><strong>● You are here</strong></span>
                 <span id="miniMapProgress">0% complete</span>
-                <button class="mini-next-step next-route-step" type="button">Next point</button>
+                <button class="mini-next-step next-route-step" type="button">
+                    Next point
+                </button>
             </div>
         </div>
 
         <div class="direction-guide">
-            <div class="direction-arrow" id="liveDirectionArrow" aria-hidden="true">↑</div>
-            <div class="direction-caption" id="liveDirectionText">START AT THE ENTRANCE</div>
-            <div class="direction-caption" id="livePositionText">Current position: Entrance</div>
-            <div class="direction-caption" id="liveProgressText">Route progress: 0%</div>
+            <div class="direction-arrow" id="liveDirectionArrow">↑</div>
+            <div class="direction-caption" id="liveDirectionText">
+                START AT THE ENTRANCE
+            </div>
+            <div class="direction-caption" id="livePositionText">
+                Current position: Entrance
+            </div>
+            <div class="direction-caption" id="liveProgressText">
+                Route progress: 0%
+            </div>
         </div>
 
         <div class="product-info-card">
@@ -274,9 +1001,11 @@
                 <h3>{{ product.name }}</h3>
                 <p>{{ product.category }} · Section {{ section_name }}</p>
             </div>
-            <div class="destination-chip">AISLE {{ aisle_number }}</div>
+            <div class="destination-chip">{{ aisle_label|upper }}</div>
         </div>
+
         {% else %}
+
         <div class="product-info-card">
             <div class="product-initial">?</div>
             <div class="product-card-copy">
@@ -285,111 +1014,806 @@
                 <p>Your selected product will appear here.</p>
             </div>
         </div>
+
         {% endif %}
     </section>
 
     {% if product and destination %}
-    <div class="route-note">
-        <strong>Suggested BFS route:</strong> {{ route_text }}
-        <br>Use the mini-map for an at-a-glance route overview, or open the floor map for the full store layout.
-    </div>
+    <div class="route-note" id="routeNote">
+    <strong id="routeNoteHeading">Suggested Dijkstra route:</strong>
+    <span id="routeNoteText">Loading shortest route...</span>
+    <br>
+    <strong id="routeDistanceText">Estimated distance: Calculating...</strong>
+    <br>
+    Dijkstra selects the lowest-distance route in the configured walking graph.
+    Distances are estimates based on the map's configured edge weights.
+</div>
     {% endif %}
 
-    <!-- FULL OVERHEAD BFS MAP -->
+    <!-- FULL OVERHEAD MAP -->
+
     <section class="view-panel map-panel" id="floorMapView" hidden>
+
         <div class="map-heading">
             <h2>Supermarket Floor Map</h2>
-            <span>BFS ROUTE VIEW</span>
+            <span>DIJKSTRA ROUTE VIEW · 7 AISLES</span>
         </div>
+
         <div class="map-scroll">
             <div class="map-inner">
-                <div class="entrance" data-node="entrance">ENTRANCE<small>Starting Point</small></div>
-                <div class="route-corridor">
-                    <svg id="bfsMapRoute" viewBox="0 0 1000 650" preserveAspectRatio="none" aria-label="BFS navigation route">
-                        <path id="bfsRoutePath" class="route-line" d=""></path>
-                        <circle id="routeStart" class="route-marker" cx="0" cy="0" r="9"></circle>
-                        <circle id="routeDestination" class="destination-marker" cx="0" cy="0" r="12"></circle>
-                        <circle id="customerPosition" class="customer-marker" cx="0" cy="0" r="11"></circle>
-                    </svg>
-                </div>
-                <div class="map-aisles">
-                    {% for n in range(1,8) %}
-                    <div class="aisle {% if 'aisle' ~ n in (bfs_route or []) %}route-aisle{% endif %}" data-node="aisle{{ n }}">
-                        <h3>AISLE {{ n }}</h3>
-                        {% if n == 1 %}<div class="shelf" data-node="bread_shelf"><strong>Section A</strong><span>Bread & Bakery</span></div>
-                        {% elif n == 2 %}<div class="shelf" data-node="biscuits_shelf"><strong>Section A</strong><span>Biscuits & Snacks</span></div>
-                        {% elif n == 3 %}<div class="shelf" data-node="milk_shelf"><strong>Section B</strong><span>Dairy Products</span></div>
-                        {% elif n == 4 %}<div class="shelf" data-node="vegetables_shelf"><strong>Section B</strong><span>General Grocery</span></div>
-                        {% elif n == 5 %}<div class="shelf" data-node="rice_shelf"><strong>Section C</strong><span>Rice & Grains</span></div>
-                        {% elif n == 6 %}<div class="shelf"><strong>Section C</strong><span>Household Items</span></div>
-                        {% else %}<div class="shelf" data-node="shampoo_shelf"><strong>Section B</strong><span>Personal Care</span></div>{% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-                <div class="checkout-area" data-node="checkout"><strong>CHECKOUT COUNTERS</strong><small>Complete your shopping here</small></div>
+
+                <svg class="floor-svg" id="dijkstraMapRoute"
+                     viewBox="0 0 1000 650"
+                     preserveAspectRatio="none"
+                     role="img"
+                     aria-label="Seven-aisle supermarket floor map">
+
+                    <rect width="1000" height="650" fill="#fbfcf8"/>
+
+                    <!-- Three horizontal cross-corridors -->
+
+                    <g class="cross-corridor" fill="none">
+                        <path d="M100 140 H900"/>
+                        <path d="M100 325 H900"/>
+                        <path d="M100 510 H900"/>
+                    </g>
+
+                    <g class="corridor-label">
+                        <text x="20" y="145">FRONT</text>
+                        <text x="20" y="330">MIDDLE</text>
+                        <text x="20" y="515">REAR</text>
+                    </g>
+
+                    <!-- Seven vertical aisle walking paths -->
+
+                    <g class="aisle-walkway" fill="none">
+                        <path d="M100 180 V470"/>
+                        <path d="M233 180 V470"/>
+                        <path d="M366 180 V470"/>
+                        <path d="M499 180 V470"/>
+                        <path d="M632 180 V470"/>
+                        <path d="M765 180 V470"/>
+                        <path d="M898 180 V470"/>
+                    </g>
+
+                    <g class="aisle-center-line" fill="none">
+                        <path d="M100 180 V470"/>
+                        <path d="M233 180 V470"/>
+                        <path d="M366 180 V470"/>
+                        <path d="M499 180 V470"/>
+                        <path d="M632 180 V470"/>
+                        <path d="M765 180 V470"/>
+                        <path d="M898 180 V470"/>
+                    </g>
+
+                    <!-- Shelf blocks beside the walking lanes -->
+
+                    <g class="shelf-block">
+                        <rect x="55" y="205" width="27" height="230" rx="5"/>
+                        <rect x="118" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="188" y="205" width="27" height="230" rx="5"/>
+                        <rect x="251" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="321" y="205" width="27" height="230" rx="5"/>
+                        <rect x="384" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="454" y="205" width="27" height="230" rx="5"/>
+                        <rect x="517" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="587" y="205" width="27" height="230" rx="5"/>
+                        <rect x="650" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="720" y="205" width="27" height="230" rx="5"/>
+                        <rect x="783" y="205" width="27" height="230" rx="5"/>
+
+                        <rect x="853" y="205" width="27" height="230" rx="5"/>
+                        <rect x="916" y="205" width="27" height="230" rx="5"/>
+                    </g>
+
+                    <!-- Aisle labels -->
+
+                    <g class="aisle-label">
+                        <text x="100" y="195">AISLE 1</text>
+                        <text x="233" y="195">AISLE 2</text>
+                        <text x="366" y="195">AISLE 3</text>
+                        <text x="499" y="195">AISLE 4</text>
+                        <text x="632" y="195">AISLE 5</text>
+                        <text x="765" y="195">AISLE 6</text>
+                        <text x="898" y="195">AISLE 7</text>
+                    </g>
+
+                    <!-- Shelf category labels -->
+
+                    <g class="shelf-label">
+                        <text x="100" y="260">Bakery</text>
+                        <text x="233" y="260">Snacks</text>
+                        <text x="366" y="260">Dairy</text>
+                        <text x="499" y="260">Produce</text>
+                        <text x="632" y="260">Grains</text>
+                        <text x="765" y="260">Essentials</text>
+                        <text x="898" y="260">Personal Care</text>
+
+                        <text x="100" y="390">Bread</text>
+                        <text x="233" y="390">Biscuits</text>
+                        <text x="366" y="390">Milk</text>
+                        <text x="499" y="390">Fruits</text>
+                        <text x="632" y="390">Rice</text>
+                        <text x="765" y="390">Beverages</text>
+                        <text x="898" y="390">Household</text>
+                    </g>
+
+                    <!-- Entrance and checkout -->
+
+                    <rect class="map-entrance" x="420" y="18"
+                          width="160" height="55" rx="12"/>
+
+                    <text x="500" y="42" fill="#176b45"
+                          font-size="16" font-weight="850"
+                          text-anchor="middle">ENTRANCE</text>
+
+                    <text x="500" y="60" fill="#668471"
+                          font-size="10" text-anchor="middle">Starting point</text>
+
+                    <rect class="map-checkout" x="405" y="575"
+                          width="190" height="55" rx="12"/>
+
+                    <text x="500" y="600" fill="#9a613a"
+                          font-size="15" font-weight="850"
+                          text-anchor="middle">CHECKOUT</text>
+
+                    <text x="500" y="617" fill="#a37b5d"
+                          font-size="10" text-anchor="middle">Checkout counters</text>
+
+                    <!-- Dijkstra route and markers -->
+
+                    <path id="bfsRoutePath" class="map-route-line" d=""/>
+
+                    <circle id="routeStart" class="route-marker"
+                            cx="0" cy="0" r="9"/>
+
+                    <circle id="routeDestination" class="destination-marker"
+                            cx="0" cy="0" r="12"/>
+
+                    <circle id="customerPosition" class="customer-marker"
+                            cx="0" cy="0" r="11"/>
+
+                </svg>
             </div>
         </div>
+
         <div class="map-legend">
-            <div class="legend-item"><span class="legend-dot route-dot"></span>BFS route</div>
-            <div class="legend-item"><span class="legend-dot customer-dot"></span>Current position</div>
-            <div class="legend-item"><span class="legend-dot destination-dot"></span>Product destination</div>
+            <div class="legend-item">
+                <span class="legend-dot route-dot"></span>
+                Dijkstra route
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot customer-dot"></span>
+                Current position
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot destination-dot"></span>
+                Product destination
+            </div>
         </div>
+
         <div class="map-controls">
-            <button class="next-step next-route-step" type="button">Demo: Next route point</button>
+            <button class="next-step next-route-step" type="button">
+                Demo: Next route point
+            </button>
             <span id="mapStepStatus">Position: Entrance</span>
-            <span>(Demo movement only; QR checkpoint positioning is a later integration.)</span>
+            <span>Demo movement only. Scan a QR checkpoint to update your position.</span>
         </div>
     </section>
 
-    <div id="api-result" data-selected-product="{{ selected_product or '' }}">
+    <div id="api-result"
+         data-selected-product="{{ selected_product or '' }}">
         <h3>Navigation Information</h3>
         <p>Loading navigation information...</p>
     </div>
 
     <div class="page-actions">
-        <a class="back-link" href="{{ url_for('products') }}">Back to Product Search</a>
-        <a class="dashboard-link" href="{{ url_for('dashboard') }}">Return to Dashboard</a>
+        <a class="back-link" href="{{ url_for('products') }}">
+            Back to Product Search
+        </a>
+        <a class="dashboard-link" href="{{ url_for('dashboard') }}">
+            Return to Dashboard
+        </a>
     </div>
+
 </main>
 
-<footer class="nav-footer">SmartQ · Intelligent Supermarket Navigation</footer>
+<footer class="nav-footer">
+    SmartQ · Intelligent Supermarket Navigation
+</footer>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+    // --------------------------------------------------
+    // ELEMENT REFERENCES
+    // --------------------------------------------------
+
     const toggleButton = document.getElementById("mapViewToggle");
     const firstPersonView = document.getElementById("firstPersonView");
     const floorMapView = document.getElementById("floorMapView");
     const viewTitle = document.getElementById("viewTitle");
     const apiContainer = document.getElementById("api-result");
 
-    const directionArrow = document.getElementById("liveDirectionArrow");
-    const directionText = document.getElementById("liveDirectionText");
-    const positionText = document.getElementById("livePositionText");
-    const progressText = document.getElementById("liveProgressText");
-    const miniMapProgress = document.getElementById("miniMapProgress");
-    const mapStepStatus = document.getElementById("mapStepStatus");
-    const nextRouteSteps = document.querySelectorAll(".next-route-step");
+    const routeNoteHeading =
+        document.getElementById("routeNoteHeading");
+    const routeNoteText =
+        document.getElementById("routeNoteText");
+    const routeDistanceText =
+        document.getElementById("routeDistanceText");
 
-    const routePath = document.getElementById("bfsRoutePath");
-    const startMarker = document.getElementById("routeStart");
-    const destinationMarker = document.getElementById("routeDestination");
-    const customerMarker = document.getElementById("customerPosition");
+    const directionArrow =
+        document.getElementById("liveDirectionArrow");
+    const directionText =
+        document.getElementById("liveDirectionText");
+    const positionText =
+        document.getElementById("livePositionText");
+    const progressText =
+        document.getElementById("liveProgressText");
+    const miniMapProgress =
+        document.getElementById("miniMapProgress");
+    const mapStepStatus =
+        document.getElementById("mapStepStatus");
 
-    const miniRoutePath = document.getElementById("miniRoutePath");
-    const miniRouteStart = document.getElementById("miniRouteStart");
-    const miniRouteDestination = document.getElementById("miniRouteDestination");
-    const miniCustomerPosition = document.getElementById("miniCustomerPosition");
+    const nextRouteSteps =
+        document.querySelectorAll(".next-route-step");
+
+    const routePath =
+        document.getElementById("bfsRoutePath");
+    const startMarker =
+        document.getElementById("routeStart");
+    const destinationMarker =
+        document.getElementById("routeDestination");
+    const customerMarker =
+        document.getElementById("customerPosition");
+
+    const miniRoutePath =
+        document.getElementById("miniRoutePath");
+    const miniRouteStart =
+        document.getElementById("miniRouteStart");
+    const miniRouteDestination =
+        document.getElementById("miniRouteDestination");
+    const miniCustomerPosition =
+        document.getElementById("miniCustomerPosition");
+
+    const selectedProduct =
+        apiContainer ? apiContainer.dataset.selectedProduct : "";
+
+    // --------------------------------------------------
+    // NAVIGATION STATE
+    // --------------------------------------------------
 
     let routeNodes = [];
-    let originalRouteNodes = [];
     let currentStep = 0;
 
-    // QR checkpoint scanner
-    const startQrButton = document.getElementById("startQrScanner");
-    const stopQrButton = document.getElementById("stopQrScanner");
-    const qrStatus = document.getElementById("qrScanStatus");
+    let totalRouteDistance = null;
+    let remainingRouteDistance = null;
+
+    // --------------------------------------------------
+    // COORDINATES FOR THE 73-LOCATION MAP
+    // --------------------------------------------------
+
+    const nodeCoordinates = {
+
+        entrance: [500, 55],
+        checkout: [500, 602],
+
+        // Front cross-corridor
+        front_cross_1: [100, 140],
+        front_cross_2: [233, 140],
+        front_cross_3: [366, 140],
+        front_cross_4: [499, 140],
+        front_cross_5: [632, 140],
+        front_cross_6: [765, 140],
+        front_cross_7: [898, 140],
+
+        // Middle cross-corridor
+        middle_cross_1: [100, 325],
+        middle_cross_2: [233, 325],
+        middle_cross_3: [366, 325],
+        middle_cross_4: [499, 325],
+        middle_cross_5: [632, 325],
+        middle_cross_6: [765, 325],
+        middle_cross_7: [898, 325],
+
+        // Rear cross-corridor
+        rear_cross_1: [100, 510],
+        rear_cross_2: [233, 510],
+        rear_cross_3: [366, 510],
+        rear_cross_4: [499, 510],
+        rear_cross_5: [632, 510],
+        rear_cross_6: [765, 510],
+        rear_cross_7: [898, 510],
+
+        // Front aisle sections
+        aisle1_front: [100, 180],
+        aisle2_front: [233, 180],
+        aisle3_front: [366, 180],
+        aisle4_front: [499, 180],
+        aisle5_front: [632, 180],
+        aisle6_front: [765, 180],
+        aisle7_front: [898, 180],
+
+        // Middle aisle sections
+        aisle1: [100, 325],
+        aisle2: [233, 325],
+        aisle3: [366, 325],
+        aisle4: [499, 325],
+        aisle5: [632, 325],
+        aisle6: [765, 325],
+        aisle7: [898, 325],
+
+        // Rear aisle sections
+        aisle1_rear: [100, 470],
+        aisle2_rear: [233, 470],
+        aisle3_rear: [366, 470],
+        aisle4_rear: [499, 470],
+        aisle5_rear: [632, 470],
+        aisle6_rear: [765, 470],
+        aisle7_rear: [898, 470],
+
+        // Aisle 1: Bakery
+        bread_shelf: [65, 245],
+        cake_shelf: [65, 315],
+        bun_shelf: [65, 385],
+
+        // Aisle 2: Snacks
+        biscuits_shelf: [198, 245],
+        chips_shelf: [198, 295],
+        chocolate_shelf: [198, 355],
+        snacks_shelf: [198, 415],
+
+        // Aisle 3: Dairy
+        milk_shelf: [331, 235],
+        curd_shelf: [331, 285],
+        cheese_shelf: [331, 335],
+        butter_shelf: [331, 385],
+        paneer_shelf: [331, 435],
+
+        // Aisle 4: Produce
+        fruits_shelf: [464, 270],
+        vegetables_shelf: [464, 390],
+
+        // Aisle 5: Grains
+        rice_shelf: [597, 265],
+        grains_shelf: [597, 335],
+        pulses_shelf: [597, 405],
+
+        // Aisle 6: Beverages and cooking
+        beverages_shelf: [730, 235],
+        tea_coffee_shelf: [730, 285],
+        oils_shelf: [730, 335],
+        spices_shelf: [730, 385],
+        cooking_essentials_shelf: [730, 435],
+
+        // Aisle 7: Personal care and household
+        shampoo_shelf: [863, 225],
+        skincare_shelf: [863, 275],
+        oral_care_shelf: [863, 325],
+        household_shelf: [863, 375],
+        cleaning_shelf: [863, 425],
+        frozen_shelf: [863, 455],
+        ready_to_eat_shelf: [863, 465]
+    };
+
+    // --------------------------------------------------
+    // NODE LABELS
+    // --------------------------------------------------
+
+    function getNodeLabel(node) {
+
+        if (!node) return "Unknown location";
+
+        if (node.startsWith("front_cross_")) {
+            return "Front Cross-Corridor " +
+                node.replace("front_cross_", "");
+        }
+
+        if (node.startsWith("middle_cross_")) {
+            return "Middle Cross-Corridor " +
+                node.replace("middle_cross_", "");
+        }
+
+        if (node.startsWith("rear_cross_")) {
+            return "Rear Cross-Corridor " +
+                node.replace("rear_cross_", "");
+        }
+
+        if (node.endsWith("_front")) {
+            return "Aisle " +
+                node.replace("aisle", "").replace("_front", "") +
+                " Front";
+        }
+
+        if (node.endsWith("_rear")) {
+            return "Aisle " +
+                node.replace("aisle", "").replace("_rear", "") +
+                " Rear";
+        }
+
+        if (/^aisle[1-7]$/.test(node)) {
+            return "Aisle " +
+                node.replace("aisle", "") +
+                " Middle";
+        }
+
+        if (node === "entrance") return "Entrance";
+        if (node === "checkout") return "Checkout";
+
+        return node
+            .replace("_shelf", "")
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
+    }
+
+    // --------------------------------------------------
+    // ROUTE SUMMARY
+    // --------------------------------------------------
+
+    function updateRouteSummary(data, isRemainingRoute = false) {
+
+        if (routeNoteHeading) {
+            routeNoteHeading.textContent = isRemainingRoute
+                ? "Remaining Dijkstra route:"
+                : "Suggested Dijkstra route:";
+        }
+
+        if (routeNoteText) {
+            routeNoteText.textContent =
+                data.route_text ||
+                (
+                    Array.isArray(data.route)
+                        ? data.route.map(getNodeLabel).join(" → ")
+                        : "Route unavailable"
+                );
+        }
+
+        if (routeDistanceText) {
+
+            const rawDistance = data.route_distance;
+
+            const validDistance =
+                rawDistance !== undefined &&
+                rawDistance !== null &&
+                rawDistance !== "" &&
+                Number.isFinite(Number(rawDistance));
+
+            if (validDistance) {
+
+                const distance = Number(rawDistance);
+
+                routeDistanceText.textContent =
+                    (isRemainingRoute
+                        ? "Estimated remaining distance: "
+                        : "Estimated walking distance: ") +
+                    distance.toFixed(1) +
+                    " metres";
+
+            } else {
+                routeDistanceText.textContent =
+                    "Estimated distance unavailable";
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // CREATE SVG ROUTE PATH
+    // --------------------------------------------------
+
+    function makePath(points) {
+
+        if (!points.length) return "";
+
+        let path = `M ${points[0][0]} ${points[0][1]}`;
+
+        for (let i = 1; i < points.length; i++) {
+            path += ` L ${points[i][0]} ${points[i][1]}`;
+        }
+
+        return path;
+    }
+
+    function setCircle(circle, point) {
+
+        if (!circle || !point) return;
+
+        circle.setAttribute("cx", point[0]);
+        circle.setAttribute("cy", point[1]);
+        circle.style.display = "block";
+    }
+
+    // --------------------------------------------------
+    // DISTANCE-BASED PROGRESS
+    // --------------------------------------------------
+
+    function calculateProgress() {
+
+        if (
+            Number.isFinite(totalRouteDistance) &&
+            totalRouteDistance > 0 &&
+            Number.isFinite(remainingRouteDistance)
+        ) {
+
+            const travelled =
+                totalRouteDistance - remainingRouteDistance;
+
+            return Math.max(
+                0,
+                Math.min(
+                    100,
+                    Math.round(
+                        (travelled / totalRouteDistance) * 100
+                    )
+                )
+            );
+        }
+
+        if (routeNodes.length <= 1) return 100;
+
+        return Math.round(
+            (currentStep / (routeNodes.length - 1)) * 100
+        );
+    }
+
+    // --------------------------------------------------
+    // UPDATE CUSTOMER POSITION
+    // --------------------------------------------------
+
+    function updateCustomerPosition() {
+
+        if (!routeNodes.length) return;
+
+        currentStep = Math.max(
+            0,
+            Math.min(currentStep, routeNodes.length - 1)
+        );
+
+        const currentNode = routeNodes[currentStep];
+        const point = nodeCoordinates[currentNode];
+
+        if (!point) {
+            console.error("Missing map coordinate:", currentNode);
+            return;
+        }
+
+        setCircle(customerMarker, point);
+        setCircle(miniCustomerPosition, point);
+
+        const percentage = calculateProgress();
+        const label = getNodeLabel(currentNode);
+
+        if (positionText) {
+            positionText.textContent =
+                "Current position: " + label;
+        }
+
+        if (progressText) {
+            progressText.textContent =
+                "Route progress: " + percentage + "%";
+        }
+
+        if (miniMapProgress) {
+            miniMapProgress.textContent =
+                percentage + "% complete";
+        }
+
+        if (mapStepStatus) {
+            mapStepStatus.textContent =
+                "Position: " + label;
+        }
+
+        if (currentStep >= routeNodes.length - 1) {
+
+            if (directionArrow) {
+                directionArrow.textContent = "✓";
+            }
+
+            if (directionText) {
+                directionText.textContent =
+                    "DESTINATION REACHED";
+            }
+
+        } else {
+
+            const nextNode = routeNodes[currentStep + 1];
+
+            if (directionArrow) {
+                directionArrow.textContent = "↑";
+            }
+
+            if (directionText) {
+                directionText.textContent =
+                    "Continue to " + getNodeLabel(nextNode);
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // DRAW DIJKSTRA ROUTE
+    // --------------------------------------------------
+
+    function drawDijkstraRoute() {
+
+        if (!routeNodes.length) return;
+
+        const points = routeNodes.map(
+            node => nodeCoordinates[node]
+        );
+
+        if (points.some(point => !point)) {
+
+            console.error(
+                "A route node has no map coordinate:",
+                routeNodes.filter(
+                    node => !nodeCoordinates[node]
+                )
+            );
+
+            if (directionText) {
+                directionText.textContent =
+                    "Map coordinate missing";
+            }
+
+            return;
+        }
+
+        const pathData = makePath(points);
+
+        if (routePath) {
+            routePath.setAttribute("d", pathData);
+            routePath.style.display =
+                points.length > 1 ? "block" : "none";
+        }
+
+        if (miniRoutePath) {
+            miniRoutePath.setAttribute("d", pathData);
+        }
+
+        setCircle(startMarker, points[0]);
+        setCircle(miniRouteStart, points[0]);
+
+        setCircle(
+            destinationMarker,
+            points[points.length - 1]
+        );
+
+        setCircle(
+            miniRouteDestination,
+            points[points.length - 1]
+        );
+
+        updateCustomerPosition();
+    }
+
+    // --------------------------------------------------
+    // INITIAL NAVIGATION
+    // --------------------------------------------------
+
+    function initializeNavigation(data) {
+
+        routeNodes = Array.isArray(data.route)
+            ? data.route
+            : [];
+
+        currentStep = 0;
+
+        totalRouteDistance =
+            data.route_distance !== undefined &&
+            data.route_distance !== null &&
+            Number.isFinite(Number(data.route_distance))
+                ? Number(data.route_distance)
+                : null;
+
+        remainingRouteDistance = totalRouteDistance;
+
+        // Initial route must say Suggested, not Remaining.
+        updateRouteSummary(data, false);
+
+        if (!routeNodes.length) {
+
+            if (directionText) {
+                directionText.textContent =
+                    "No route available";
+            }
+
+            return;
+        }
+
+        drawDijkstraRoute();
+    }
+
+    // --------------------------------------------------
+    // FLOOR MAP / FIRST-PERSON VIEW SWITCH
+    // --------------------------------------------------
+
+    if (toggleButton) {
+
+        toggleButton.addEventListener("click", function () {
+
+            const showingMap = !floorMapView.hidden;
+
+            if (showingMap) {
+
+                floorMapView.hidden = true;
+                firstPersonView.hidden = false;
+
+                toggleButton.textContent = "View Floor Map";
+                toggleButton.setAttribute("aria-pressed", "false");
+
+                viewTitle.textContent =
+                    "First-person aisle navigation";
+
+            } else {
+
+                firstPersonView.hidden = true;
+                floorMapView.hidden = false;
+
+                toggleButton.textContent = "Back to Aisle View";
+                toggleButton.setAttribute("aria-pressed", "true");
+
+                viewTitle.textContent =
+                    "Overhead Dijkstra floor map";
+
+                drawDijkstraRoute();
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // DEMO NEXT-POINT MOVEMENT
+    // --------------------------------------------------
+
+    nextRouteSteps.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            if (!routeNodes.length) return;
+
+            if (currentStep < routeNodes.length - 1) {
+
+                currentStep++;
+
+                // Demo progress is approximate.
+                // QR checkpoint progress uses backend distance.
+
+                if (
+                    Number.isFinite(totalRouteDistance) &&
+                    totalRouteDistance > 0
+                ) {
+
+                    remainingRouteDistance =
+                        totalRouteDistance *
+                        (
+                            1 -
+                            currentStep /
+                            Math.max(1, routeNodes.length - 1)
+                        );
+                }
+            }
+
+            updateCustomerPosition();
+        });
+    });
+
+    // --------------------------------------------------
+    // QR CHECKPOINT SCANNER
+    // --------------------------------------------------
+
+    const startQrButton =
+        document.getElementById("startQrScanner");
+
+    const stopQrButton =
+        document.getElementById("stopQrScanner");
+
+    const qrStatus =
+        document.getElementById("qrScanStatus");
 
     let qrScanner = null;
     let qrScannerRunning = false;
@@ -398,283 +1822,281 @@ document.addEventListener("DOMContentLoaded", function () {
     if (startQrButton && stopQrButton && qrStatus) {
 
         startQrButton.addEventListener("click", async function () {
+
             if (qrScannerRunning) return;
 
             if (typeof Html5Qrcode === "undefined") {
-                qrStatus.textContent = "QR scanner library failed to load. Check your internet connection.";
+
+                qrStatus.textContent =
+                    "QR scanner library failed to load. Check your internet connection.";
+
                 return;
             }
 
             try {
+
                 qrScanner = new Html5Qrcode("qr-reader");
 
                 await qrScanner.start(
                     { facingMode: "environment" },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    {
+                        fps: 10,
+                        qrbox: {
+                            width: 220,
+                            height: 220
+                        }
+                    },
+
                     async function (decodedText) {
+
                         if (qrScanProcessing) return;
 
                         qrScanProcessing = true;
-                        qrStatus.textContent = "Checkpoint detected: " + decodedText;
+
+                        qrStatus.textContent =
+                            "Checkpoint detected: " + decodedText;
 
                         try {
-                            const response = await fetch("/api/qr_checkpoint", {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json"
-                                },
-                                body: JSON.stringify({
-                                    checkpoint: decodedText,
-                                    product: selectedProduct
-                                })
-                            });
+
+                            const response = await fetch(
+                                "/api/qr_checkpoint",
+                                {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        checkpoint: decodedText,
+                                        product: selectedProduct
+                                    })
+                                }
+                            );
 
                             const data = await response.json();
 
                             if (!response.ok) {
-                                throw new Error(data.error || "Checkpoint update failed");
+                                throw new Error(
+                                    data.error ||
+                                    "Checkpoint update failed"
+                                );
                             }
 
-                            routeNodes = Array.isArray(data.route) ? data.route : [];
+                            // Replace route with the newly calculated
+                            // shortest route from the scanned checkpoint.
 
-if (data.current_position === data.destination) {
-    currentStep = Math.max(0, routeNodes.length - 1);
-} else {
-    currentStep = 0;
-}
+                            routeNodes = Array.isArray(data.route)
+                                ? data.route
+                                : [];
 
-drawBfsRoute();
+                            currentStep = 0;
 
+                            if (
+                                data.route_distance !== undefined &&
+                                data.route_distance !== null &&
+                                Number.isFinite(Number(data.route_distance))
+                            ) {
+                                remainingRouteDistance = Number(data.route_distance);
+                                routeStartRemainingDistance = remainingRouteDistance;
+                            } else {
+                                remainingRouteDistance = null;
+                                routeStartRemainingDistance = null;
+                            }
 
-if (data.current_position === data.destination) {
-    qrStatus.textContent = "🎉 DESTINATION REACHED! You have arrived at " +
-        data.product + ".";
-} else {
-    qrStatus.textContent =
-        "Position updated: " + data.current_position_label +
-        ". Remaining route: " + data.route_text;
-}
+                            // Update the route summary after scanning.
+                            updateRouteSummary(data, true);
+
+                            drawDijkstraRoute();
+
+                            if (
+                                data.current_position === data.destination ||
+                                routeNodes.length === 1
+                            ) {
+
+                                currentStep = Math.max(
+                                    0,
+                                    routeNodes.length - 1
+                                );
+
+                                remainingRouteDistance = 0;
+
+                                updateCustomerPosition();
+
+                                if (routeDistanceText) {
+                                    routeDistanceText.textContent =
+                                        "Estimated remaining distance: 0.0 metres";
+                                }
+
+                                qrStatus.textContent =
+                                    "Destination reached! You have arrived at " +
+                                    (data.product || "your product") + ".";
+
+                            } else {
+
+                                qrStatus.textContent =
+                                    "Position updated: " +
+                                    (
+                                        data.current_position_label ||
+                                        getNodeLabel(data.current_position)
+                                    ) +
+                                    ". Remaining route: " +
+                                    (
+                                        data.route_text ||
+                                        "Updated successfully"
+                                    );
+                            }
+
+                            updateCustomerPosition();
 
                         } catch (error) {
+
                             qrStatus.textContent = error.message;
+
                         } finally {
+
                             qrScanProcessing = false;
                         }
                     },
+
                     function () {
-                        // Ignore normal camera scan-frame errors.
+                        // Normal camera scan-frame errors are ignored.
                     }
                 );
 
                 qrScannerRunning = true;
+
                 startQrButton.disabled = true;
                 stopQrButton.disabled = false;
-                qrStatus.textContent = "Camera active. Scan a checkpoint QR code.";
+
+                qrStatus.textContent =
+                    "Camera active. Scan a checkpoint QR code.";
 
             } catch (error) {
-                qrStatus.textContent = "Could not start camera: " + error;
+
+                qrStatus.textContent =
+                    "Could not start camera: " + error;
             }
         });
 
+        // STOP QR SCANNER
+
         stopQrButton.addEventListener("click", async function () {
+
             if (!qrScanner || !qrScannerRunning) return;
 
             try {
+
                 await qrScanner.stop();
                 qrScanner.clear();
 
                 qrScannerRunning = false;
+
                 startQrButton.disabled = false;
                 stopQrButton.disabled = true;
+
                 qrStatus.textContent = "Scanner stopped.";
+
             } catch (error) {
-                qrStatus.textContent = "Could not stop scanner: " + error;
+
+                qrStatus.textContent =
+                    "Could not stop scanner: " + error;
             }
         });
     }
 
+    // --------------------------------------------------
+    // LOAD NAVIGATION API
+    // --------------------------------------------------
 
-    const nodeCoordinates = {
-        entrance:[500,105],
-        aisle1:[100,175], aisle2:[225,175], aisle3:[350,175],
-        aisle4:[475,490], aisle5:[600,490], aisle6:[725,490], aisle7:[850,175],
-        bread_shelf:[100,340], cake_shelf:[100,390], bun_shelf:[100,440],
-        biscuits_shelf:[225,340], chips_shelf:[225,390], chocolate_shelf:[225,440], snacks_shelf:[225,490],
-        milk_shelf:[350,340], curd_shelf:[350,390], cheese_shelf:[350,440], butter_shelf:[350,490], paneer_shelf:[350,540],
-        fruits_shelf:[475,340], vegetables_shelf:[475,390],
-        rice_shelf:[600,340], grains_shelf:[600,390], pulses_shelf:[600,440],
-        beverages_shelf:[725,340], tea_coffee_shelf:[725,390], oils_shelf:[725,440], spices_shelf:[725,490], cooking_essentials_shelf:[725,540],
-        shampoo_shelf:[850,340], skincare_shelf:[850,390], oral_care_shelf:[850,440], household_shelf:[850,490], cleaning_shelf:[850,540], frozen_shelf:[850,590], ready_to_eat_shelf:[850,625],
-        checkout:[500,600]
-    };
-
-    function getNodeLabel(node) {
-        if (node === "entrance") return "Entrance";
-        if (node === "checkout") return "Checkout";
-        if (node.startsWith("aisle")) return "Aisle " + node.replace("aisle", "");
-        return node.replace("_shelf","").replaceAll("_"," ").replace(/\b\w/g, c => c.toUpperCase());
-    }
-
-    function makePath(points) {
-        if (!points.length) return "";
-        let d = `M ${points[0][0]} ${points[0][1]}`;
-        for (let i = 1; i < points.length; i++) {
-            const previous = points[i - 1];
-            const current = points[i];
-            const middleX = (previous[0] + current[0]) / 2;
-            d += ` L ${middleX} ${previous[1]} L ${middleX} ${current[1]} L ${current[0]} ${current[1]}`;
-        }
-        return d;
-    }
-
-    function setCircle(circle, point) {
-        if (!circle || !point) return;
-        circle.setAttribute("cx", point[0]);
-        circle.setAttribute("cy", point[1]);
-        circle.style.display = "block";
-    }
-
-    function drawBfsRoute() {
-        if (!routeNodes.length) return;
-        const points = routeNodes.map(node => nodeCoordinates[node]);
-        if (points.some(point => !point)) {
-            console.error("A route node has no map coordinate:", routeNodes);
-            return;
-        }
-        const d = makePath(points);
-        if (routePath) { routePath.setAttribute("d", d); routePath.style.display = points.length > 1 ? "block" : "none"; }
-        if (miniRoutePath) miniRoutePath.setAttribute("d", d);
-        setCircle(startMarker, points[0]);
-        setCircle(miniRouteStart, points[0]);
-        setCircle(destinationMarker, points[points.length - 1]);
-        setCircle(miniRouteDestination, points[points.length - 1]);
-        updateCustomerPosition();
-    }
-
-
-function updateCustomerPosition() {
-    if (!routeNodes.length) return;
-
-    currentStep = Math.max(0, Math.min(currentStep, routeNodes.length - 1));
-
-    const currentNode = routeNodes[currentStep];
-    const point = nodeCoordinates[currentNode];
-
-    setCircle(customerMarker, point);
-    setCircle(miniCustomerPosition, point);
-
-        // Calculate progress using the original BFS route.
-    let percentage = 0;
-
-    if (originalRouteNodes.length <= 1) {
-        percentage = 100;
-    } else {
-        const originalIndex = originalRouteNodes.indexOf(currentNode);
-
-        if (originalIndex !== -1) {
-            percentage = Math.round(
-                (originalIndex / (originalRouteNodes.length - 1)) * 100
-            );
-        }
-    }
-
-    percentage = Math.max(0, Math.min(100, percentage));
-
-    const label = getNodeLabel(currentNode);
-
-    if (positionText) positionText.textContent = "Current position: " + label;
-    if (progressText) progressText.textContent = "Route progress: " + percentage + "%";
-    if (miniMapProgress) miniMapProgress.textContent = percentage + "% complete";
-    if (mapStepStatus) mapStepStatus.textContent = "Position: " + label;
-
-    if (currentStep >= routeNodes.length - 1) {
-        if (directionArrow) directionArrow.textContent = "✓";
-        if (directionText) directionText.textContent = "DESTINATION REACHED";
-    } else {
-        const nextNode = routeNodes[currentStep + 1];
-
-        if (directionArrow) directionArrow.textContent = "↑";
-        if (directionText) {
-            directionText.textContent = "Continue to " + getNodeLabel(nextNode);
-        }
-    }
-}
-
-    function initializeNavigation(data) {
-        routeNodes = Array.isArray(data.route) ? data.route : [];
-        originalRouteNodes = [...routeNodes];
-        currentStep = 0;
-        if (!routeNodes.length) {
-            if (directionText) directionText.textContent = "No route available";
-            if (apiContainer) apiContainer.textContent = "No route is available for this product.";
-            return;
-        }
-        drawBfsRoute();
-    }
-
-    if (toggleButton) {
-        toggleButton.addEventListener("click", function () {
-            const showingMap = !floorMapView.hidden;
-            if (showingMap) {
-                floorMapView.hidden = true;
-                firstPersonView.hidden = false;
-                toggleButton.textContent = "View Floor Map";
-                toggleButton.setAttribute("aria-pressed","false");
-                viewTitle.textContent = "First-person aisle navigation";
-            } else {
-                firstPersonView.hidden = true;
-                floorMapView.hidden = false;
-                toggleButton.textContent = "Back to Aisle View";
-                toggleButton.setAttribute("aria-pressed","true");
-                viewTitle.textContent = "Overhead BFS floor map";
-                drawBfsRoute();
-            }
-        });
-    }
-
-    nextRouteSteps.forEach(button => {
-        button.addEventListener("click", function () {
-            if (!routeNodes.length) return;
-            if (currentStep < routeNodes.length - 1) currentStep++;
-            updateCustomerPosition();
-        });
-    });
-
-    const selectedProduct = apiContainer ? apiContainer.dataset.selectedProduct : "";
     if (!selectedProduct) {
-        if (apiContainer) apiContainer.textContent = "Search for a product to view navigation information.";
+
+        if (apiContainer) {
+            apiContainer.textContent =
+                "Search for a product to view navigation information.";
+        }
+
         return;
     }
 
-    fetch(`/api/navigation?product=${encodeURIComponent(selectedProduct)}`)
+    fetch(
+        `/api/navigation?product=${encodeURIComponent(selectedProduct)}`
+    )
+
         .then(response => {
-            if (!response.ok) throw new Error("Could not load navigation data");
+
+            if (!response.ok) {
+                throw new Error(
+                    "Could not load navigation data"
+                );
+            }
+
             return response.json();
         })
+
         .then(data => {
+
             const heading = document.createElement("h3");
+
             heading.textContent = "Navigation Information";
+
             apiContainer.replaceChildren(heading);
 
             const details = [
-                ["Product",data.product], ["Aisle",data.aisle],
-                ["Section",data.section], ["Starting Point",data.source],
-                ["Destination",getNodeLabel(data.destination)], ["Route",data.route_text]
+
+                ["Product", data.product],
+                ["Aisle", data.aisle],
+                ["Section", data.section],
+                ["Starting Point", data.source],
+                ["Destination", getNodeLabel(data.destination)],
+                ["Algorithm", data.algorithm || "Dijkstra"],
+
+                [
+                    "Estimated Distance",
+                    data.route_distance !== undefined &&
+                    data.route_distance !== null
+                        ? data.route_distance + " metres"
+                        : "Not provided"
+                ],
+
+                ["Route", data.route_text]
             ];
-            details.forEach(([label,value]) => {
-                const p = document.createElement("p");
-                const strong = document.createElement("strong");
+
+            details.forEach(([label, value]) => {
+
+                const paragraph =
+                    document.createElement("p");
+
+                const strong =
+                    document.createElement("strong");
+
                 strong.textContent = label + ": ";
-                p.appendChild(strong);
-                p.appendChild(document.createTextNode(value || "Not available"));
-                apiContainer.appendChild(p);
+
+                paragraph.appendChild(strong);
+
+                paragraph.appendChild(
+                    document.createTextNode(
+                        value !== undefined && value !== null
+                            ? String(value)
+                            : "Not available"
+                    )
+                );
+
+                apiContainer.appendChild(paragraph);
             });
+
             initializeNavigation(data);
         })
+
         .catch(error => {
-            console.error("Navigation API error:",error);
-            apiContainer.textContent = "Navigation details are currently unavailable.";
+
+            console.error(
+                "Navigation API error:",
+                error
+            );
+
+            apiContainer.textContent =
+                "Navigation details are currently unavailable.";
         });
+
 });
 </script>
 </body>
