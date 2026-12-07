@@ -4,7 +4,9 @@
 # 7 parallel aisles + 3 cross-corridors
 # No aisle-middle nodes
 #
-# Weighted graph for Dijkstra's shortest path algorithm.
+# Every product shelf is accessible from BOTH
+# the front and rear of its aisle.
+#
 # All distances are estimates, not actual measurements.
 # ==========================================================
 
@@ -44,7 +46,6 @@ add_location("checkout")
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 8):
-
     front = f"aisle{aisle_number}_front"
     rear = f"aisle{aisle_number}_rear"
 
@@ -60,7 +61,6 @@ for aisle_number in range(1, 8):
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 8):
-
     front_cross = f"front_cross_{aisle_number}"
     middle_cross = f"middle_cross_{aisle_number}"
     rear_cross = f"rear_cross_{aisle_number}"
@@ -72,15 +72,12 @@ for aisle_number in range(1, 8):
     add_location(middle_cross)
     add_location(rear_cross)
 
-    # Front cross-corridor
     add_connection(front_cross, front, 2.0)
 
-    # Middle cross-corridor intersects the aisle
-    # without requiring an aisle-middle node.
+    # Middle cross-corridor access
     add_connection(middle_cross, front, 10.0)
     add_connection(middle_cross, rear, 10.0)
 
-    # Rear cross-corridor
     add_connection(rear_cross, rear, 2.0)
 
 
@@ -89,7 +86,6 @@ for aisle_number in range(1, 8):
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 7):
-
     next_aisle = aisle_number + 1
 
     add_connection(
@@ -130,56 +126,71 @@ add_connection("checkout", "rear_cross_4", 5.0)
 # ----------------------------------------------------------
 # 7. PRODUCT SHELF DESTINATIONS
 # ----------------------------------------------------------
+# Each shelf connects to BOTH aisle ends.
+# Dijkstra chooses the lower-cost route.
+#
+# Shelf distances are estimated equally from both ends.
+# Adjust these values later if actual shelf positions
+# are measured.
+# ----------------------------------------------------------
 
 shelf_connections = {
 
     # Aisle 1 - Bakery
-    "bread_shelf": ("aisle1_front", 3.0),
-    "cake_shelf": ("aisle1_front", 4.0),
-    "bun_shelf": ("aisle1_front", 5.0),
+    "bread_shelf": (1, 3.0),
+    "cake_shelf": (1, 4.0),
+    "bun_shelf": (1, 5.0),
 
     # Aisle 2 - Snacks
-    "biscuits_shelf": ("aisle2_front", 3.0),
-    "chips_shelf": ("aisle2_front", 4.0),
-    "chocolate_shelf": ("aisle2_front", 5.0),
-    "snacks_shelf": ("aisle2_front", 6.0),
+    "biscuits_shelf": (2, 3.0),
+    "chips_shelf": (2, 4.0),
+    "chocolate_shelf": (2, 5.0),
+    "snacks_shelf": (2, 6.0),
 
     # Aisle 3 - Dairy
-    "milk_shelf": ("aisle3_front", 3.0),
-    "curd_shelf": ("aisle3_front", 4.0),
-    "cheese_shelf": ("aisle3_front", 5.0),
-    "butter_shelf": ("aisle3_front", 6.0),
-    "paneer_shelf": ("aisle3_front", 7.0),
+    "milk_shelf": (3, 3.0),
+    "curd_shelf": (3, 4.0),
+    "cheese_shelf": (3, 5.0),
+    "butter_shelf": (3, 6.0),
+    "paneer_shelf": (3, 7.0),
 
     # Aisle 4 - Fruits and Vegetables
-    "fruits_shelf": ("aisle4_front", 3.0),
-    "vegetables_shelf": ("aisle4_front", 4.0),
+    "fruits_shelf": (4, 3.0),
+    "vegetables_shelf": (4, 4.0),
 
     # Aisle 5 - Rice, Grains and Pulses
-    "rice_shelf": ("aisle5_front", 3.0),
-    "grains_shelf": ("aisle5_front", 4.0),
-    "pulses_shelf": ("aisle5_front", 5.0),
+    "rice_shelf": (5, 3.0),
+    "grains_shelf": (5, 4.0),
+    "pulses_shelf": (5, 5.0),
 
     # Aisle 6 - Beverages and Cooking Essentials
-    "beverages_shelf": ("aisle6_front", 3.0),
-    "tea_coffee_shelf": ("aisle6_front", 4.0),
-    "oils_shelf": ("aisle6_front", 5.0),
-    "spices_shelf": ("aisle6_front", 6.0),
-    "cooking_essentials_shelf": ("aisle6_front", 7.0),
+    "beverages_shelf": (6, 3.0),
+    "tea_coffee_shelf": (6, 4.0),
+    "oils_shelf": (6, 5.0),
+    "spices_shelf": (6, 6.0),
+    "cooking_essentials_shelf": (6, 7.0),
 
     # Aisle 7 - Personal Care, Household and Frozen
-    "shampoo_shelf": ("aisle7_front", 3.0),
-    "skincare_shelf": ("aisle7_front", 4.0),
-    "oral_care_shelf": ("aisle7_front", 5.0),
-    "household_shelf": ("aisle7_front", 6.0),
-    "cleaning_shelf": ("aisle7_front", 7.0),
-    "frozen_shelf": ("aisle7_front", 8.0),
-    "ready_to_eat_shelf": ("aisle7_front", 9.0),
+    "shampoo_shelf": (7, 3.0),
+    "skincare_shelf": (7, 4.0),
+    "oral_care_shelf": (7, 5.0),
+    "household_shelf": (7, 6.0),
+    "cleaning_shelf": (7, 7.0),
+    "frozen_shelf": (7, 8.0),
+    "ready_to_eat_shelf": (7, 9.0),
 }
 
-for shelf, (aisle_location, distance) in shelf_connections.items():
-    add_connection(shelf, aisle_location, distance)
 
+for shelf, (aisle_number, distance) in shelf_connections.items():
+
+    front = f"aisle{aisle_number}_front"
+    rear = f"aisle{aisle_number}_rear"
+    middle_cross = f"middle_cross_{aisle_number}"
+
+    # Direct access from all three positions
+    add_connection(shelf, front, distance)
+    add_connection(shelf, rear, distance)
+    add_connection(shelf, middle_cross, distance)
 
 # ----------------------------------------------------------
 # 8. DISTANCE LOOKUP
