@@ -187,7 +187,6 @@ for category, items in catalogue_data.items():
 
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
 
-        # Use additional destination nodes for selected categories.
         shelf_options = {
             "Dairy": [
                 "milk_shelf", "curd_shelf", "cheese_shelf",
@@ -220,16 +219,26 @@ for category, items in catalogue_data.items():
         }
 
         destinations = shelf_options.get(category, [destination])
-        product_destination = destinations[index % len(destinations)]
 
-        # Generate a separate image URL for each product
+        # Assign tea and coffee products to the Tea & Coffee shelf.
+        if category == "Beverages" and name in {
+            "Green Tea",
+            "Black Tea",
+            "Coffee",
+            "Filter Coffee",
+            "Cold Coffee"
+        }:
+            product_destination = "tea_coffee_shelf"
+        else:
+            product_destination = destinations[index % len(destinations)]
+
         product_number = len(products) + 1
 
         image_url = (
-    f"https://loremflickr.com/500/400/"
-    f"{quote(name)}"
-    f"?lock={product_number}"
-)
+            f"https://loremflickr.com/500/400/"
+            f"{quote(name)}"
+            f"?lock={product_number}"
+        )
 
         products[slug] = {
             "name": name,
@@ -241,6 +250,7 @@ for category, items in catalogue_data.items():
             "image": image_url,
             "icon": icon
         }
+
 
 
 # ==========================================================
