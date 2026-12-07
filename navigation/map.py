@@ -1,12 +1,11 @@
 
 # ==========================================================
-# SMARTQ REALISTIC SUPERMARKET WALKING MAP
+# SMARTQ SUPERMARKET WALKING MAP
 # 7 parallel aisles + 3 cross-corridors
-# + 2 outside perimeter walking connections
+# No aisle-middle nodes
 #
 # Weighted graph for Dijkstra's shortest path algorithm.
-# All distances are ESTIMATES, not actual measurements.
-# Existing product shelf destination names are preserved.
+# All distances are estimates, not actual measurements.
 # ==========================================================
 
 supermarket_map = {}
@@ -14,13 +13,11 @@ supermarket_distances = {}
 
 
 def add_location(name):
-    """Add a location to the walking network."""
     if name not in supermarket_map:
         supermarket_map[name] = []
 
 
 def add_connection(location_a, location_b, distance):
-    """Create a bidirectional walking connection."""
     add_location(location_a)
     add_location(location_b)
 
@@ -43,22 +40,19 @@ add_location("checkout")
 
 
 # ----------------------------------------------------------
-# 2. SEVEN PARALLEL AISLES
+# 2. SEVEN AISLES - FRONT AND REAR ONLY
 # ----------------------------------------------------------
 
 for aisle_number in range(1, 8):
 
-    aisle = f"aisle{aisle_number}"
-    front = f"{aisle}_front"
-    rear = f"{aisle}_rear"
+    front = f"aisle{aisle_number}_front"
+    rear = f"aisle{aisle_number}_rear"
 
-    add_location(aisle)
     add_location(front)
     add_location(rear)
 
-    # Walking along each aisle
-    add_connection(front, aisle, 8.0)
-    add_connection(aisle, rear, 8.0)
+    # Direct walking path through the aisle
+    add_connection(front, rear, 16.0)
 
 
 # ----------------------------------------------------------
@@ -71,30 +65,29 @@ for aisle_number in range(1, 8):
     middle_cross = f"middle_cross_{aisle_number}"
     rear_cross = f"rear_cross_{aisle_number}"
 
+    front = f"aisle{aisle_number}_front"
+    rear = f"aisle{aisle_number}_rear"
+
     add_location(front_cross)
     add_location(middle_cross)
     add_location(rear_cross)
 
-    add_connection(
-        front_cross,
-        f"aisle{aisle_number}_front",
-        2.0
-    )
+    # Front cross-corridor
+    add_connection(front_cross, front, 2.0)
 
-    add_connection(
-        middle_cross,
-        f"aisle{aisle_number}",
-        2.0
-    )
+    # Middle cross-corridor intersects the aisle
+    # without requiring an aisle-middle node.
+    add_connection(middle_cross, front, 10.0)
+    add_connection(middle_cross, rear, 10.0)
 
-    add_connection(
-        rear_cross,
-        f"aisle{aisle_number}_rear",
-        2.0
-    )
+    # Rear cross-corridor
+    add_connection(rear_cross, rear, 2.0)
 
 
-# Connect neighbouring aisles through cross-corridors
+# ----------------------------------------------------------
+# 4. CONNECT NEIGHBOURING AISLES
+# ----------------------------------------------------------
+
 for aisle_number in range(1, 7):
 
     next_aisle = aisle_number + 1
@@ -119,31 +112,15 @@ for aisle_number in range(1, 7):
 
 
 # ----------------------------------------------------------
-# 4. OUTSIDE PERIMETER WALKING CONNECTIONS
-#
-# These represent walking paths around the two outer ends
-# of the parallel aisle layout.
-#
-# Estimated distance: 8 metres per perimeter connection.
+# 5. OUTSIDE PERIMETER CONNECTIONS
 # ----------------------------------------------------------
 
-# Left outside perimeter
-add_connection(
-    "rear_cross_1",
-    "front_cross_1",
-    15.0
-)
-
-# Right outside perimeter
-add_connection(
-    "rear_cross_7",
-    "front_cross_7",
-    15.0
-)
+add_connection("rear_cross_1", "front_cross_1", 15.0)
+add_connection("rear_cross_7", "front_cross_7", 15.0)
 
 
 # ----------------------------------------------------------
-# 5. ENTRANCE AND CHECKOUT
+# 6. ENTRANCE AND CHECKOUT CONNECTIONS
 # ----------------------------------------------------------
 
 add_connection("entrance", "front_cross_4", 5.0)
@@ -151,7 +128,7 @@ add_connection("checkout", "rear_cross_4", 5.0)
 
 
 # ----------------------------------------------------------
-# 6. PRODUCT SHELF DESTINATIONS
+# 7. PRODUCT SHELF DESTINATIONS
 # ----------------------------------------------------------
 
 shelf_connections = {
@@ -200,20 +177,15 @@ shelf_connections = {
     "ready_to_eat_shelf": ("aisle7_front", 9.0),
 }
 
-for shelf, (aisle, distance) in shelf_connections.items():
-    add_connection(shelf, aisle, distance)
+for shelf, (aisle_location, distance) in shelf_connections.items():
+    add_connection(shelf, aisle_location, distance)
 
 
 # ----------------------------------------------------------
-# 7. DISTANCE LOOKUP
+# 8. DISTANCE LOOKUP
 # ----------------------------------------------------------
 
 def get_distance(location_a, location_b):
-    """
-    Return estimated walking distance in metres
-    between two directly connected locations.
-    """
-
     key = tuple(sorted((location_a, location_b)))
 
     if key not in supermarket_distances:
